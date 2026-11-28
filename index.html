@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>성심병원 VIP 병동 살인사건 - 머더미스터리</title>
+  <style>
+    :root {
+      --bg-dark: #0f1115;
+      --bg-card: #181c24;
+      --bg-panel: #1f2430;
+      --accent: #c93b3b;
+      --accent-hover: #e04848;
+      --safe: #2e7d5b;
+      --gold: #d4af37;
+      --text-main: #eef1f6;
+      --text-muted: #9aa3b2;
+      --border: #2e3545;
+      --locked: #252932;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding-bottom: 80px;
+    }
+
+    /* 상단 컨트롤 바 */
+    header {
+      background: #14171f;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .title-area h1 { font-size: 1.15rem; color: var(--gold); letter-spacing: -0.5px; }
+    .title-area span { font-size: 0.82rem; color: var(--text-muted); }
+
+    .gm-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    select, button {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover:not(:disabled) { border-color: var(--gold); }
+    button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 20px; }
+
+    /* =====================================================================
+       게임 설명 (초기 브리핑 화면)
+       ===================================================================== */
+    .intro-wrapper {
+      max-width: 840px;
+      margin: 26px auto;
+      background: radial-gradient(circle at top center, rgba(212, 175, 55, 0.08) 0%, var(--bg-card) 48%);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    }
+    .intro-header {
+      text-align: center;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .intro-eyebrow {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .intro-header h2 {
+      font-size: 1.65rem;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+    .intro-header p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .intro-section {
+      background: #13161e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+    .intro-section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .intro-check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .intro-check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.94rem;
+      color: #e2e7f0;
+    }
+    .check-badge {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(46, 125, 91, 0.22);
+      border: 1px solid var(--safe);
+      color: #7ce8b5;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    /* 진행 순서 스텝 바 (3열 × 2행 균형 배치) */
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .flow-step {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .flow-step .step-num {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .flow-step strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+    .flow-step span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 하단 확인 체크박스 & 시작 버튼 */
+    .intro-confirm-area {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .confirm-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #13161e;
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s, background 0.2s;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .confirm-label:hover {
+      border-color: var(--gold);
+      background: #171b24;
+    }
+    .confirm-label input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .start-role-btn {
+      width: 100%;
+      max-width: 340px;
+      padding: 14px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 10px;
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #111;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25);
+    }
+    .start-role-btn:hover:not(:disabled) {
+      background: #e5c14b;
+      transform: translateY(-2px);
+    }
+    .start-role-btn:disabled {
+      background: var(--bg-panel);
+      border-color: var(--border);
+      color: var(--text-muted);
+      box-shadow: none;
+      opacity: 0.55;
+    }
+
+    /* 상태 요약 배너 */
+    .status-bar {
+      padding: 16px 20px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .phase-badge {
+      background: var(--accent);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      margin-right: 8px;
+    }
+    .quota-info { font-size: 0.95rem; color: var(--gold); font-weight: 600; }
+
+    /* 네비게이션 탭 */
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* =====================================================================
+       역할 선택 (인물카드 그리드)
+       ===================================================================== */
+    .select-guide {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .select-guide h2 {
+      font-size: 1.35rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .select-guide p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 18px;
+    }
+    .char-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .char-card:hover:not(.disabled) {
+      transform: translateY(-6px);
+      border-color: var(--gold);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .char-card.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
+    }
+    .char-card.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      filter: grayscale(80%);
+    }
+
+    .char-img-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: linear-gradient(160deg, #1b202c 0%, #11141c 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .char-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .char-placeholder {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+    }
+    .char-placeholder .icon {
+      font-size: 2.6rem;
+      display: block;
+      margin-bottom: 8px;
+      opacity: 0.75;
+    }
+    .char-placeholder span {
+      font-size: 0.78rem;
+      display: block;
+    }
+    .selected-ribbon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--gold);
+      color: #111;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    .char-body {
+      padding: 16px;
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .char-role-tag {
+      font-size: 0.76rem;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .char-body h3 {
+      font-size: 1.12rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .char-body p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .char-select-btn {
+      width: 100%;
+      padding: 9px 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .char-card:hover:not(.disabled) .char-select-btn {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+    }
+
+    /* 롤북 & 정보 카드 스타일 */
+    .info-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .info-box h3 {
+      color: var(--gold);
+      margin-bottom: 12px;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .info-box p { white-space: pre-line; font-size: 0.95rem; color: #dde2ec; }
+
+    /* 사건 개요 헤더 & 현장사진 보기 작은 박스 버튼 */
+    .overview-header {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .overview-header h3 {
+      margin-bottom: 0;
+    }
+    .scene-photo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .scene-photo-btn:hover {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    /* 자기소개 단계 전용 안내 배너 */
+    .speech-guide-banner {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(31, 36, 48, 0.95) 100%);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.12);
+    }
+    .speech-guide-banner h3 {
+      color: var(--gold);
+      font-size: 1.12rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .speech-guide-banner p {
+      font-size: 0.93rem;
+      color: #eef1f6;
+      line-height: 1.6;
+    }
+    .speech-order-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 12px;
+      background: #13161d;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 20px;
+      font-size: 0.84rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* 사건개요 상단 범인 여부 알림 박스 */
+    .culprit-banner {
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .culprit-banner.innocent {
+      background: rgba(46, 125, 91, 0.18);
+      border: 2px solid var(--safe);
+      color: #7ce8b5;
+    }
+    .culprit-banner.guilty {
+      background: rgba(201, 59, 59, 0.22);
+      border: 2px solid var(--accent);
+      color: #ff8a8a;
+    }
+
+    .intro-quote {
+      background: #13161d;
+      border-left: 3px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 8px;
+      font-size: 0.94rem;
+      color: #e6eaf2;
+      white-space: pre-line;
+      transition: 0.25s;
+    }
+    .intro-quote.active-speech {
+      border: 2px solid var(--gold);
+      border-left-width: 5px;
+      border-radius: 8px;
+      background: #171b24;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+
+    /* 인물 관계 & 행적 테이블 */
+    table.rb-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    table.rb-table th, table.rb-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.rb-table th {
+      background: #141820;
+      color: var(--gold);
+      font-weight: 600;
+      width: 140px;
+    }
+    table.rb-table td.time-col {
+      font-weight: 600;
+      color: #b8c2d4;
+      white-space: nowrap;
+      width: 125px;
+    }
+
+    /* =====================================================================
+       조사 현장 카드 그리드 (이미지 & 텍스트 겸용)
+       ===================================================================== */
+    .section-title {
+      font-size: 1.05rem;
+      color: var(--gold);
+      margin: 24px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .suspect-group { margin-bottom: 24px; }
+    .suspect-name { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .evidence-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0;
+      overflow: hidden;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      aspect-ratio: 3 / 4;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .evidence-card:hover:not(.locked) { transform: translateY(-4px); border-color: var(--gold); }
+    .evidence-card.locked {
+      background: var(--locked);
+      border-color: #20232b;
+      color: #636b7a;
+      cursor: not-allowed;
+    }
+    .evidence-card.public-card { border-style: dashed; border-color: #4b5568; }
+    .evidence-card img.card-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .evidence-card.locked img.card-cover-img {
+      filter: grayscale(85%) brightness(0.45);
+    }
+    .card-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 17, 21, 0.72);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #ff7b7b;
+    }
+    .card-fallback-inner {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-tag {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #283040;
+      color: #b7c2d6;
+      margin-bottom: 8px;
+    }
+
+    /* 내 수첩 / 공용 증거함 상세 카드 */
+    .notebook-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .detail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .detail-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      background: #111;
+      display: block;
+    }
+    .detail-body { padding: 16px; }
+    .detail-body .owner-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+    .detail-body h4 { color: var(--gold); margin-bottom: 8px; font-size: 1rem; }
+    .detail-body p { font-size: 0.9rem; color: #d8dee9; white-space: pre-line; }
+
+    /* =====================================================================
+       최종 범인 지목 & 해설지 스타일
+       ===================================================================== */
+    .vote-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .vote-btn {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 14px;
+      text-align: center;
+      transition: 0.2s;
+    }
+    .vote-btn:hover {
+      border-color: var(--accent);
+      background: rgba(201, 59, 59, 0.14);
+      transform: translateY(-3px);
+    }
+    .vote-btn strong { display: block; font-size: 1.08rem; color: var(--gold); margin-bottom: 4px; }
+    .vote-btn span { font-size: 0.82rem; color: var(--text-muted); }
+
+    .verdict-box {
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+    .verdict-box.win {
+      background: rgba(46, 125, 91, 0.2);
+      border: 2px solid var(--safe);
+    }
+    .verdict-box.lose {
+      background: rgba(201, 59, 59, 0.2);
+      border: 2px solid var(--accent);
+    }
+    .verdict-box h2 { font-size: 1.35rem; margin-bottom: 8px; }
+    .verdict-box.win h2 { color: #7ce8b5; }
+    .verdict-box.lose h2 { color: #ff8a8a; }
+
+    .epilogue-paper {
+      background: #14171f;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 14px 0;
+      font-size: 0.96rem;
+      color: #f3e9d2;
+      line-height: 1.75;
+    }
+    .clue-list {
+      list-style: none;
+      margin-top: 8px;
+    }
+    .clue-list li {
+      padding: 10px 14px;
+      background: #13161d;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 10px;
+      font-size: 0.93rem;
+    }
+
+    /* 모달 팝업 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+    }
+    .modal img { width: 300px; aspect-ratio: 1 / 1; object-fit: cover; margin: 12px auto; border-radius: 6px; background: #111; display: block; }
+    .modal h3 { color: var(--gold); margin-bottom: 10px; }
+    .modal p { font-size: 0.95rem; margin-bottom: 20px; white-space: pre-line; text-align: center; }
+
+    /* 사건 현장 사진 전용 와이드 모달 */
+    .scene-modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      max-width: 840px;
+      width: 95%;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .scene-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .scene-modal-header h3 {
+      color: var(--gold);
+      font-size: 1.12rem;
+      margin: 0;
+    }
+    .scene-modal img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b0d11;
+      display: block;
+      margin: 0 auto 14px;
+    }
+    .scene-modal p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* 토론 시작 안내 모달 */
+    .disc-modal { background: var(--bg-panel); border: 2px solid var(--gold); border-radius: 14px; max-width: 580px; width: 100%; padding: 28px 24px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78); animation: modalPop 0.22s ease-out; }
+    @keyframes modalPop { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .disc-badge { display: inline-block; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; color: #111; background: var(--gold); padding: 3px 11px; border-radius: 20px; margin-bottom: 10px; }
+    .disc-modal h3 { color: var(--gold); font-size: 1.28rem; margin-bottom: 10px; }
+    .disc-modal p { font-size: 0.94rem; color: #e2e7f0; line-height: 1.65; margin-bottom: 18px; white-space: pre-line; }
+    .disc-unlock-box { background: rgba(46, 125, 91, 0.18); border: 1px solid var(--safe); border-radius: 10px; padding: 14px 16px; margin-bottom: 20px; text-align: left; }
+    .disc-unlock-box strong { display: block; color: #7ce8b5; font-size: 0.93rem; margin-bottom: 4px; }
+    .disc-unlock-box span { display: block; color: #dde2ec; font-size: 0.85rem; line-height: 1.5; }
+    .disc-btn-group { display: flex; justify-content: center; gap: 10px; }
+    .disc-btn-group button { flex: 1; padding: 10px 14px; font-size: 0.9rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 헤더 & 테스트 컨트롤 -->
+  <header>
+    <div class="title-area">
+      <h1>성심병원 VIP 병동 살인사건</h1>
+      <span>머더미스터리 웹 프로토타입</span>
+    </div>
+    <div class="gm-controls">
+      <select id="modeSelect" onchange="resetGame()">
+        <option value="5">5인 모드 (탐정 포함)</option>
+        <option value="4">4인 모드 (탐정 제외)</option>
+      </select>
+      <select id="roleSelect" onchange="switchRoleFromDropdown()">
+        <option value="">-- 역할 미선택 --</option>
+        <option value="detective">내 역할: 탐정</option>
+        <option value="doctor">내 역할: 강의사 (38)</option>
+        <option value="nurse">내 역할: 박간호 (43)</option>
+        <option value="caregiver">내 역할: 최간병 (27)</option>
+        <option value="son">내 역할: 한아들 (35)</option>
+      </select>
+      <button onclick="showIntroGuide()">📖 게임 설명</button>
+      <button onclick="simulateOthersPick()">타 플레이어 1장 선점 테스트</button>
+      <button class="primary" onclick="nextPhase()">다음 단계 진행 ▶</button>
+      <button onclick="resetGame()">초기화</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ===================================================================
+         0. 게임 설명 & 안내 화면 (가장 먼저 표시)
+         =================================================================== -->
+    <div id="introScreen" class="intro-wrapper">
+      <div class="intro-header">
+        <span class="intro-eyebrow">MURDER MYSTERY BRIEFING</span>
+        <h2>📜 게임 설명 및 진행 안내</h2>
+        <p>플레이를 시작하기 전, 아래 게임 규칙과 진행 순서를 확인해 주세요.</p>
+      </div>
+
+      <div class="intro-section">
+        <div class="intro-section-title">🎯 게임 소개 및 유의사항</div>
+        <ul class="intro-check-list">
+          <li>
+            <span class="check-badge">✓</span>
+            <span>성심병원 VIP 병동 살인사건은 4명의 용의자 중 1명의 범인을 밝혀내는 롤플레잉 추리게임입니다. (5인 모드에서는 조사 베네핏을 가진 탐정이 함께 참여합니다.)</span>
+          </li>
+          <li>
+            <span class="check-badge">✓</span>
+            <span>본 게임에 등장하는 모든 인물, 지명, 사건의 내용은 허구이며, 캐릭터 및 증거물에는 AI 제작 이미지가 사용되었습니다.</span>
+          </li>
+          <li>
+             <span class="check-badge">✓</span>
+             <span>5인 플레이어는 1~2차 조사에서 1번의 행동을 할 수 있습니다. (현장감식 1회 진행 or 개인증거카드 1개 획득) 3차 조사에서는 2번의 행동이 가능하지만, 현장감식은 1회만 진행할 수 있습니다.</span>
+          </li>
+          <li>
+            <span class="check-badge">✓</span>
+            <span>4인 플레이어는 모든 조사에서 2번의 행동을 할 수 있습니다. 단, 현장감식은 조사별로 1회만 진행할 수 있습니다.</span>
+          </li>
+          <li>
+            <span class="check-badge">✓</span>
+            <span>조사로 획득한 개인증거카드는 타 플레이어에게 화면을 직접 보여줄 수 없으며, 오직 구두(말)로만 설명할 수 있습니다. (단, 현장감식으로 공개된 내용은 전체 공개됩니다.)</span>
+          </li>
+          <li>
+            <span class="check-badge">✓</span>
+            <span>카드 선택은 선착순으로 진행되며, 다른 플레이어가 먼저 오픈한 카드는 선택할 수 없습니다.</span>
+          </li>
+          <li>
+            <span class="check-badge">✓</span>
+            <span>범인을 제외한 다른 플레이어들의 거짓말은 허용되지 않습니다.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="intro-section">
+        <div class="intro-section-title">🕰️ 게임 진행 순서</div>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <span class="step-num">STEP 01</span>
+            <strong>역할 선택 & 숙지</strong>
+            <span>롤북 내용 정독 (10분)</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">STEP 02</span>
+            <strong>자기소개</strong>
+            <span>대본 낭독·인사 (5분)</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">STEP 03</span>
+            <strong>1차 조사 & 토론</strong>
+            <span>단서 탐색·알리바이 (15분)</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">STEP 04</span>
+            <strong>2차 조사 & 토론</strong>
+            <span>피해자 사인 해금 (15분)</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">STEP 05</span>
+            <strong>3차 조사 & 최후토론</strong>
+            <span>심층 추리·최종 변론 (20분)</span>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">STEP 06</span>
+            <strong>범인 투표 & 해설</strong>
+            <span>범인 지목·전말 공개</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="intro-confirm-area">
+        <label class="confirm-label" for="confirmIntroCheck">
+          <input type="checkbox" id="confirmIntroCheck" onchange="toggleIntroConfirm()" />
+          <span>내용을 모두 확인했습니다</span>
+        </label>
+        <button id="startRoleSelectBtn" class="start-role-btn" disabled onclick="completeIntroGuide()">
+          🎭 역할 선택하러 가기 ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         메인 게임 워크스페이스 (게임 설명 확인 후 표시)
+         =================================================================== -->
+    <div id="mainGameWorkspace" style="display:none;">
+      <!-- 현재 라운드 및 조사 기회 표시 -->
+      <div class="status-bar">
+        <div>
+          <span class="phase-badge" id="phaseName">역할 선택 & 준비</span>
+          <span id="phaseDesc">아래 [역할 선택] 탭에서 본인이 플레이할 인물카드를 선택하세요.</span>
+        </div>
+        <div class="quota-info" id="quotaDisplay">현재 조사 단계가 아닙니다</div>
+      </div>
+
+      <!-- 네비게이션 탭 -->
+      <div class="tabs">
+        <button class="tab-btn active" id="btn-tab-select" onclick="openTab('tab-select', this)">역할 선택</button>
+        <button class="tab-btn" id="btn-tab-story" onclick="openTab('tab-story', this)">사건개요 & 내 롤북</button>
+        <button class="tab-btn" id="btn-tab-investigate" onclick="openTab('tab-investigate', this)">조사 현장 (카드 선택)</button>
+        <button class="tab-btn" id="btn-tab-notebook" onclick="openTab('tab-notebook', this)">내 수첩 (<span id="myCardCount">0</span>)</button>
+        <button class="tab-btn" id="btn-tab-public" onclick="openTab('tab-public', this)">공용 증거함 & 보조시트</button>
+        <button class="tab-btn" id="btn-tab-solution" onclick="openTab('tab-solution', this)">최종 투표 & 해설지</button>
+      </div>
+
+      <!-- 탭 0: 역할 선택 (첫 화면) -->
+      <div id="tab-select" class="tab-content active">
+        <div class="select-guide">
+          <h2>🎭 플레이할 인물카드를 선택하세요</h2>
+          <p>인물카드를 클릭하면 사건개요와 해당 인물의 비밀 롤북이 자동으로 열립니다.</p>
+        </div>
+        <div class="char-grid" id="charSelectGrid"></div>
+      </div>
+
+      <!-- 탭 1: 사건개요 & 롤북 -->
+      <div id="tab-story" class="tab-content">
+        <!-- 자기소개 단계일 때만 표시되는 안내 배너 -->
+        <div id="introSpeechBanner" class="speech-guide-banner" style="display:none;">
+          <h3>🎙️ 지금은 [자기소개] 시간입니다! (5분)</h3>
+          <p>
+            모든 플레이어가 돌아가며 아래 내 롤북의 <strong>[자기소개 대본]</strong>을 소리 내어 읽어주세요.<br/>
+            자기소개가 모두 끝나면 상단 <strong>[다음 단계 진행 ▶]</strong> 버튼을 눌러 1차 조사를 시작합니다.
+          </p>
+          <span class="speech-order-pill">추천 순서: 탐정(5인 시) → 강의사 → 박간호 → 최간병 → 한아들</span>
+        </div>
+
+        <div id="culpritAlertBox" class="culprit-banner" style="display:none;"></div>
+        <div class="info-box">
+          <div class="overview-header">
+            <h3>사건 개요</h3>
+            <button type="button" class="scene-photo-btn" onclick="openSceneModal()">
+              📷 현장사진 보기
+            </button>
+          </div>
+          <p id="caseOverviewText"></p>
+        </div>
+
+        <!-- 역할별 롤북 컨테이너 -->
+        <div id="roleBookContainer"></div>
+      </div>
+
+      <!-- 탭 2: 조사 현장 -->
+      <div id="tab-investigate" class="tab-content">
+        <div id="investigateGuardMsg"></div>
+        <div id="investigateArea">
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px;">
+            ※ 본인의 개인증거카드는 자동으로 제외됩니다. 이미 다른 플레이어가 선점한 카드는 선택할 수 없습니다.
+          </p>
+          <div class="section-title">🔍 현장감식 (전체공개카드 8장 - 턴당 최대 1장 선택 가능)</div>
+          <div class="card-grid" id="publicBoard"></div>
+
+          <div class="section-title">🗂️ 용의자별 개인증거카드 (총 20장 - 획득 시 본인만 열람 가능 / 구두 설명만 허용)</div>
+          <div id="personalBoard"></div>
+        </div>
+      </div>
+
+      <!-- 탭 3: 내 수첩 -->
+      <div id="tab-notebook" class="tab-content">
+        <p style="font-size:0.88rem; color:var(--gold); margin-bottom:14px;">
+          ※ 규칙: 획득한 개인증거카드는 타 플레이어에게 화면을 직접 보여줄 수 없으며, 모든 내용은 구두로만 설명해야 합니다.
+        </p>
+        <div class="notebook-grid" id="myNotebookGrid"></div>
+      </div>
+
+      <!-- 탭 4: 공용 증거함 & 탐정보조시트 -->
+      <div id="tab-public" class="tab-content">
+        <div class="info-box" id="detectiveSheetBox">
+          <h3>탐정보조시트 (피해자 사인)</h3>
+          <p id="detectiveSheetText" style="color:var(--text-muted);">[2차 토론] 단계가 시작되면 자동으로 해금됩니다.</p>
+        </div>
+        <div class="section-title">📂 공개된 현장감식 카드</div>
+        <div class="notebook-grid" id="revealedPublicGrid"></div>
+      </div>
+
+      <!-- 탭 5: 최종 투표 & 해설지 -->
+      <div id="tab-solution" class="tab-content">
+        <div id="solutionContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 카드 획득 확인 모달 -->
+  <div class="modal-backdrop" id="cardModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3 id="modalTitle">단서 획득</h3>
+      <img id="modalImg" src="" alt="증거 이미지" style="display:none;" />
+      <p id="modalDesc"></p>
+      <button class="primary" onclick="closeModal()">확인</button>
+    </div>
+  </div>
+
+  <!-- 사건 현장 사진 모달 -->
+  <div class="modal-backdrop" id="sceneModal" onclick="if(event.target===this) closeSceneModal()">
+    <div class="scene-modal">
+      <div class="scene-modal-header">
+        <h3>🚨 성심병원 VIP 병실 사건현장</h3>
+        <button onclick="closeSceneModal()" style="padding: 5px 10px; font-size: 0.8rem;">✕ 닫기</button>
+      </div>
+      <img id="sceneModalImg" src="" alt="사건 현장 사진" />
+      <button class="primary" onclick="closeSceneModal()">확인</button>
+    </div>
+  </div>
+
+  <!-- 토론 시작 안내 모달 -->
+  <div class="modal-backdrop" id="discModal" onclick="if(event.target===this) closeDiscModal()">
+    <div class="disc-modal">
+      <span class="disc-badge" id="discModalBadge">DISCUSSION PHASE</span>
+      <h3 id="discModalTitle">💬 1차 토론 시작</h3>
+      <p id="discModalDesc"></p>
+      <div class="disc-unlock-box" id="discUnlockBox" style="display:none;">
+        <strong>🔓 [탐정보조시트]가 공개되었습니다!</strong>
+        <span>[공용 증거함 & 보조시트] 탭에서 피해자의 정확한 사인을 확인하세요.</span>
+      </div>
+      <div class="disc-btn-group">
+        <button id="discGoPublicBtn" style="display:none; border-color:var(--safe); color:#7ce8b5;" onclick="goToPublicFromDiscModal()">📂 보조시트 확인하기</button>
+        <button class="primary" onclick="closeDiscModal()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       [게임 데이터]
+       ※ 조사 현장에 보일 카드 표지(뒷면)는 backImg: "./images/파일명.png" 에,
+          뽑았을 때 팝업/수첩에 보일 증거 앞면은 img: "./images/파일명.png" 에 넣으세요!
+       ===================================================================== */
+    const GAME_DATA = {
+      sceneImg: "./images/00.png",
+      overview: `유명 제약회사 태산그룹의 회장 한태산(72세)은 갑작스럽게 악화된 심장질환 수술을 받기 위해 성심병원 VIP 병동에 입원해 치료를 받고 있었다. 그러나 수술 전날인 11월 16일 월요일 밤 11시 45분경, 간병인 최간병에 의해 침대 위에서 숨진 채 발견된다. 발견 당시 피해자는 평소 앓던 목디스크 때문에 스펀지 형식의 목 보호대를 착용한 상태였으며, 사망 추정 시간은 밤 10시 30분부터 12시 사이로 확인되었다.\n\n성심병원 VIP 병실은 고유 카드키가 있어야만 출입이 가능하며 모든 기록이 자동으로 남는다. 출입 기록을 확인한 결과, 사망 추정 시간대에 피해자의 병실을 드나든 인물은 한아들(오후 10:40) → 최간병(오후 10:45) → 강의사(오후 11:10) → 박간호(오후 11:15) → 최간병(오후 11:45)으로, 오직 이 네 사람뿐이었다. 과연 철통같은 VIP 병동에서 한태산 회장을 살해한 범인은 누구일까?`,
+
+      detectiveSheet: `피해자의 사망 원인은 산소 결핍으로 인한 심정지 즉, 질식으로 추정된다.\n발견 당시 환자가 목 보호대를 착용하고 있어 외력에 의한 질식인지 육안상 불명확하나, 체내 치사량의 독극물은 미검출 된 것으로 확인되었다.`,
+
+      roles: {
+        detective: {
+          name: "탐정",
+          age: "미상",
+          subtitle: "사건 의뢰 탐정",
+          shortDesc: "추가 조사 베네핏 보유",
+          cardImg: "./images/01.png",
+          icon: "🕵️",
+          isCulprit: false,
+          culpritText: "당신은 사건을 의뢰받은 탐정입니다.",
+          profile: "성심병원 VIP 병동 의문사 사건의 진실을 파헤치기 위해 투입된 명탐정.",
+          intro: "안녕하세요. 한태산 회장님 사망 사건의 조사를 맡은 탐정입니다. 철통같은 보안의 VIP 병동에서 벌어진 밀실 살인 사건의 범인을 반드시 밝혀내겠습니다.",
+          relations: [
+            { target: "한태산", desc: "태산그룹 회장. 수술 전날 밤 VIP 병실에서 숨진 채 발견된 피해자.", call: "피해자" },
+            { target: "강의사", desc: "피해자의 심장 수술 담당 주치의.", call: "강의사님" },
+            { target: "박간호", desc: "VIP 병동 베테랑 수간호사.", call: "박간호사님" },
+            { target: "최간병", desc: "피해자의 전담 간병인. 최초 발견자.", call: "최간병씨" },
+            { target: "한아들", desc: "태산그룹 회장의 장남.", call: "한아들씨" }
+          ],
+          secret: "• [탐정 베네핏] 2차~3차 조사 때 1번의 추가 행동이 가능합니다. (단, 현장감식은 기존 룰과 동일하게 한 턴에 최대 1회까지만 가능)\n• 2차 토론이 시작되면 [탐정보조시트]를 통해 피해자의 정확한 사인을 확인할 수 있습니다.",
+          timeline: [
+            { time: "사건 직후", event: "성심병원 VIP 병동에 도착하여 출입 기록 확보 및 용의자 4인 대면 조사 시작." }
+          ]
+        },
+
+        doctor: {
+          name: "강의사",
+          age: "38세",
+          subtitle: "심장과 주치의",
+          shortDesc: "출입 기록: 오후 11:10",
+          cardImg: "./images/02.png",
+          icon: "🩺",
+          isCulprit: false,
+          culpritText: "당신은 범인이 아닙니다.",
+          profile: "어린 나이에 일찍 성공한 심장 전문의. 수준급 수술실력과 젠틀한 매너로 병원 내 평판이 좋은 편이다. 하지만 어린시절 어렵게 자란 탓에 성공 욕심이 크다. 그래서 주로 VIP 환자들을 담당한다. 평소 태산그룹에 대해서 만큼은 싫은 티를 내고 다녔다. 그래서 한태산 담당의로 자원했을 때 좋지 못한 시선을 받았다.",
+          intro: "안녕하세요. 성심병원 심장과 주치의 강의사입니다. 저는 회장님의 담당의로, 회장님이 저희 병원에 입원하게 되면서 처음 알게 됐습니다. 사건 당일 밤 11시 10분 쯤, 회장님의 상태를 최종 점검하기 위해 잠깐 방문했습니다. 아시다시피 VIP들은, 특히 한태산 회장님은 도통 까다로운 분이 아니어서요. 수술 전날이라 특별히 더 신경썼습니다. 그런데 병실에 방문하니 회장님은 이미 주무시고 계셨습니다. 수액이 잘 들어가고 있는지 확인하던 차에 박간호사가 들어와서 인사만 하고 저는 바로 퇴근했습니다.",
+          relations: [
+            { target: "한태산", desc: "VIP 환자", call: "회장님" },
+            { target: "박간호", desc: "직장동료", call: "수간호사님" },
+            { target: "최간병", desc: "VIP병동을 오가며 인사만 하던 사이", call: "최간병씨" },
+            { target: "한아들", desc: "한태산 입원 당일, 한 번 인사한 사이\n*무언가에 쫓기는 사람처럼 불안해 보였다.", call: "한아들씨" }
+          ],
+          secret: "나는 미혼모인 어머니 밑에서 어려운 어린시절을 보내야 했지만 어머니의 따스한 보살핌 덕분에 '최연소 심장전문의'로 성공할 수 있었다. 언제나 따뜻했던 어머니도 내가 아버지 이야기만 꺼내면, 아무것도 묻지 말라며 단호하게 꾸짖으셨다. 하지만 3년 전, 어머니가 지병으로 돌아가시면서 친부의 정체를 알려주셨는데, 그가 바로 태산그룹 한태산 회장이었다. *나는 한태산의 사생아다.\n\n어머니와 나를 돌봐줄 충분한 재력이 있었음에도 우리를 방치한 것에 난 참을 수 없는 분노를 느꼈다. 당장 그에게 따지고 싶었지만 재벌 회장님은 내가 쉽게 만날 수 있는 존재가 아니었다. 그래서 성공을 핑계로 VIP 병동의 환자들을 담당하며 '그들의 세계'에 들어가고자 했다.\n\n그렇게 3년이 흘렀다. 한태산이 평소 안좋았던 심장수술을 위해 VIP 병동에 입원한다는 소문이 들려오자 그 즉시 담당의로 자원했다. 한태산의 입원 후 친자 검사를 진행했고 결과는 99.9%. 결국 사건 전날인 11월 15일 일요일 밤, 친자확인서를 들고 한태산을 찾아갔다. 하지만 한태산은 나를 '근본 없는 여자'의 자식이라고 손가락질하며 모욕했다. 분노와 증오심에 나는 *한태산을 '약물 과다'로 살해할 계획을 세웠다.\n\n사건 당일인 11월 16일 월요일 밤 11시 10분, 미리 준비해둔 KCl(염화칼륨) 원액을 챙겨 비상계단을 통해 한태산 병실을 찾았다. 주사기를 꺼내들고 약물을 빼내려던 중, 박간호사가 병실에 들어와 마주치게 된다. 당황한 난 주사기를 떨어뜨리고, 박간호사 눈을 피해 병실 화분에 약물을 쏟아부었다. 어디로 굴러갔는지 모르는 주사기는 미처 챙기지 못하고 허겁지겁 병실을 빠져나와 병원 지하주차장으로 향했다.",
+          timeline: [
+            { time: "08:00", event: "성심병원 출근. 1층 로비에서 박간호사와 마주쳐 가볍게 인사." },
+            { time: "09:00~12:00", event: "외래 진료." },
+            { time: "12:00~13:00", event: "병원 구내식당에서 동료 의사들과 점심 식사." },
+            { time: "13:00~14:00", event: "*약제실에 들러 KCl(염화칼륨) 원액을 몰래 빼돌림(목격자 없음)." },
+            { time: "14:00~16:00", event: "VIP 병동 회진.\n*14:30경 한태산 병실 방문. 최간병이 곁에 있었고, 한태산은 케이크를 먹고 있었음. 수술 전날 당 수치를 걱정하는 척하며 한소리 함." },
+            { time: "16:00~18:00", event: "외래 진료." },
+            { time: "18:00~19:00", event: "교수 연구실에서 배달 음식으로 혼자 저녁 식사." },
+            { time: "19:00~22:30", event: "연구실에서 학회 발표 논문 준비." },
+            { time: "22:30~23:10", event: "주사기와 약물을 챙겨, 비상계단을 이용해 VIP 병동으로 이동." },
+            { time: "23:10~23:15", event: "한태산 병실 방문.\n*잠든 한태산의 수액에 약물을 넣으려다 박간호가 들어와 실패. 링거를 확인하는 척하다가 박간호의 눈을 피해 병실 내 화분에 약물을 쏟아붓고 약병만 챙겨 나옴. 떨어뜨린 주사기는 미처 챙기지 못함.\n*주사기 및 약품 증거가 밝혀지기 전까지, 5분 동안 한태산의 상태와 링거를 확인했다고 진술." },
+            { time: "23:15~", event: "병실에서 나온 직후, 병원 지하주차장을 통해 자차로 퇴근." }
+          ]
+        },
+
+        nurse: {
+          name: "박간호",
+          age: "43세",
+          subtitle: "VIP병동 수간호사",
+          shortDesc: "출입 기록: 오후 11:15",
+          cardImg: "./images/03.png",
+          icon: "💉",
+          isCulprit: false,
+          culpritText: "당신은 범인이 아닙니다.",
+          profile: "성심병원에서 15년 동안 일한 베테랑 수간호사. 주로 VIP 병동을 관리하며, 꼼꼼한 일처리와 책임감으로 후배 간호사들과 환자들에게 신뢰가 두텁다. 과거에 한태산과 직접 만났던 경험은 없다.",
+          intro: "안녕하세요. 성심병원 VIP병동 수간호사 박간호입니다. 이곳에서 15년 정도 일했습니다. 회장님은 입원 하실 때 처음 봤는데, 소문대로였습니다. (비꼬며) 얼마나 간호사들에게 함부로하시던지, 나 참. 사건 당일 밤 11시 15분 쯤, 피해자 상태를 살피려고 병실을 찾았습니다. 그런데 웬일로 강의사님 계시더라고요. 보통 그렇게 늦은 시간에는 안 오시거든요. 강의사님이 바로 병실을 나가시고, 저는 11시 20분쯤 카운터로 돌아왔습니다. 11시 45분에 최간병이 회장님 병실에 들어가는 걸 봤고, 5분 정도 지났나? 최간병이 황급히 뛰어나와 회장님이 돌아가셨다고 했습니다.",
+          relations: [
+            { target: "한태산", desc: "VIP 환자. 간호사들에게 함부로 대하는 까다로운 환자", call: "회장님" },
+            { target: "강의사", desc: "직장동료. 평소 성공에 목이 맨 사람인 줄 알았지만, 태산그룹이라면 치를 떨던 사람이 피해자 담당의로 자원해 의아했다.", call: "교수님" },
+            { target: "최간병", desc: "회장님의 간병인. 인사성이 밝고 착해서 오가며 친해졌다.", call: "간병아" },
+            { target: "한아들", desc: "회장님의 아들. 사건 당일 처음 봤다.", call: "한아들씨" }
+          ],
+          secret: "나에게는 세상 그 무엇과도 바꿀 수 없는 소중한 박동생이 있었다. 하지만 5년 전, 동생은 태산그룹의 신약 임상시험에 참여했다가 갑작스러운 심장발작으로 세상을 떠났다. 평소 심장질환이라고는 전혀 없던 건강한 아이였기에 나는 동생의 죽음에 의문을 품었다. 태산그룹에 수차례 항의하고 시위까지 벌였지만, 돌아온 것은 동생이 기존에 앓고 있던 지병이 사망의 주요 원인이었다는 뻔뻔한 답변뿐이었다. 하루아침에 소중한 동생을 잃은 나는 매일같이 피눈물을 흘리며 살아갔다.\n\n그리고 1년 전, 당시 태산그룹의 신약 임상시험에 참여했던 한 연구원으로부터 양심고백 연락을 받았다. *사실 동생은 신약의 심각한 부작용으로 사망한 것이었으며, 태산그룹은 데이터를 조작하고 경찰까지 매수해 사건을 은폐했다는 것이었다. 진실을 알게 된 나는 태산그룹과 한태산 회장에 관한 정보를 수집하며 복수의 칼날을 갈았다. 그러던 어느 날, 운명처럼 한태산이 내가 근무하는 VIP 병동에 입원하게 되었다. 마침내 내 손으로 동생의 원수를 갚을 기회가 찾아온 것이다. *나는 한태산의 수술 전날 밤, 그를 약물 과다로 살해할 계획을 세웠다.\n\n사건 전날인 11월 15일 일요일, 한태산에게 주사를 놓던 중, 예민해진 한태산이 난동을 부리면서 그의 손톱에 오른쪽 손등을 깊게 긁혔다. 당시 한태산과 단둘이 있었기 때문에 이를 목격한 사람은 없었다. 나는 상처를 가리기 위해 손등에 반창고를 붙여두었다. 사건 당일인 11월 16일 월요일 오후 10시 55분경, 간병인 최간병이 병동을 빠져나가는 것을 확인한 나는 간호사 탈의실로 향했다. 그리고 캐비닛에서 미리 준비해 둔 약물(베쿠로늄)을 꺼냈다. 오후 11시 15분경, 한태산의 병실에 들어선 나는 뜻밖에도 그의 수액을 만지고 있던 강의사와 마주쳤다. 당황한 나는 손에 들고 있던 약물을 황급히 주머니에 숨겼다.\n\n강의사와 마주친 이상, 지금 한태산이 죽는다면 나 역시 범인으로 의심받을 것이 뻔했다. 결국 나는 범행 계획을 중단하기로 결심했다. 괜한 의심을 사고 싶지 않았던 나는 약 5분간 병실 상태를 살피며 평소처럼 업무를 보는 척했다. 오후 11시 20분경, 병실을 빠져나온 나는 간호사 탈의실로 돌아가 약물을 캐비닛 속 가방에 다시 넣어두었다. 이후 탈의실에서 놀란 마음을 진정시키느라 한동안 자리를 비웠고, 오후 11시 40분경이 되어서야 간호사 카운터로 돌아왔다. \n\n*강의사와 마주친 일로 너무 당황한 나머지, 침대에 누워 있던 한태산의 호흡이나 상태를 제대로 확인하지 못했다. 또한 병실을 나설 때 병실 문이 완전히 닫혔는지도 확인하지 못했다.",
+          timeline: [
+            { time: "07:30~08:00", event: "성심병원 출근 및 근무 교대 준비.\n8시경, 1층 로비에서 출근하던 강의사와 마주쳐 가볍게 인사." },
+            { time: "08:00~12:00", event: "VIP 병동 라운딩 및 환자 바이탈 체크, 수술 환자 사전 처치 안내." },
+            { time: "12:00~13:00", event: "병원 구내식당에서 병동 간호사들과 점심 식사." },
+            { time: "13:00~17:00", event: "VIP 병동 간호 업무 총괄 및 한태산 수술 전 검사 결과 확인." },
+            { time: "17:00~18:00", event: "휴게실에서 간단한 저녁 식사. (수술 전날 VIP 병동 관리를 위해 야간 잔류 근무)" },
+            { time: "18:00~22:40", event: "VIP 병동 카운터 근무 및 병동 순찰." },
+            { time: "22:40~22:45", event: "한태산 병실에서 큰 고함소리가 오가는 것을 들음. 직후 얼굴에 상처가 난 한아들이 병동을 뛰쳐나가는 것을 목격." },
+            { time: "22:55~23:15", event: "최간병이 병동을 빠져나가는 것을 확인. 간호사 탈의실 캐비닛에서 미리 준비해 둔 약물(베쿠로늄)을 챙겨 범행을 준비함." },
+            { time: "23:15~23:20", event: "한태산 병실 방문.\n*병실 안에 있던 강의사와 마주쳐 당황한 나머지 약물을 숨기고 범행을 중단. 의심을 피하려 5분간 병실을 살피는 척하다 나옴." },
+            { time: "23:20~23:40", event: "탈의실 캐비닛 속 가방에 약물을 다시 숨기고 놀란 마음을 진정시킴.\n*이 시간 동안 카운터가 비어 있었음. 약물이 발견되기 전까지 비밀로 할 것." },
+            { time: "23:40~23:50", event: "카운터 복귀.\n*최간병이 병실에 들어가는 것을 목격, 5분 뒤 최간병이 뛰쳐나와 한태산의 사망을 알림." }
+          ]
+        },
+
+        caregiver: {
+          name: "최간병",
+          age: "27세",
+          subtitle: "전담 간병인 / 최초 발견자",
+          shortDesc: "출입 기록: 오후 10:55 / 11:45",
+          cardImg: "./images/04.png",
+          icon: "🫖",
+          isCulprit: false,
+          culpritText: "당신은 범인이 아닙니다.",
+          profile: "고등학교 1학년 때 불의의 사고로 부모님을 여의고, 어려운 환경 속에서도 꿋꿋이 취업을 준비하던 취준생. 그러던 중 파격적인 고액의 간병인 모집 공고를 보고 지원해 한태산 회장의 전담 간병인이 되었다. 밝고 싹싹한 성격 덕분에 병원 직원들과도 금방 친해졌다.",
+          intro: "안녕하세요, 한태산 회장님의 간병을 맡은 최간병입니다. 고등학교 1학년 때 부모님을 여의고 어렵게 취업 준비를 하던 중에, 마침 고액의 간병인 모집 공고가 올라왔길래 지원해서 회장님을 모시게 됐습니다. 수술 전날이라 예민하신 것 같아 사건 당일 밤 10시 55분쯤 평소 드시던 굿나잇 티를 내려드리고, 저는 늦은 저녁을 먹으려고 병원 1층 편의점에 다녀왔습니다. 그런데 11시 45분쯤 병실로 돌아와 보니 회장님이 주무시는 것 같아 주변을 정돈하려는데... 숨을 쉬지 않고 돌아가신 상태였습니다. 너무 놀라서 바로 수간호사님께 달려가 알렸습니다.",
+          relations: [
+            { target: "한태산", desc: "간병을 맡은 까다로운 VIP 환자.", call: "회장님" },
+            { target: "강의사", desc: "병실을 오가며 가볍게 인사만 나누던 친절한 의사 선생님.", call: "선생님" },
+            { target: "박간호", desc: "VIP 병동 수간호사. 엄마처럼 다정하게 챙겨주셔서 금방 친해졌다.", call: "간호 언니" },
+            { target: "한아들", desc: "회장님의 아들. 딱히 말을 해본 적은 없다.", call: "도련님" }
+          ],
+          secret: "10년 전, 내가 등학교 1학년이던 해, 부모님은 음주 뺑소니 사고로 한날한시에 세상을 떠났다. 경찰은 끝내 범인을 특정하지 못했다. 그러던 어느 날, 경찰서 복도에서 우연히 형사들의 대화를 엿듣게 되었다. 부모님의 목숨을 앗아간 뺑소니범은 다름 아닌 태산그룹의 한태산 회장이었다. 그는 거액의 돈으로 경찰서장을 매수해 자신의 음주 뺑소니 사고를 부모님의 과실로 조작하고 사건을 은폐한 것이었다. 한순간에 부모님을 잃은 나는 지옥 같은 세월을 견디며 한태산을 향한 복수를 다짐했다.\n\n한태산의 곁에 접근하기 위해 태산그룹에 수차례 입사 지원을 했지만, 번번이 탈락의 고배를 마셨다. 그러던 중 태산그룹에서 파격적인 급여를 조건으로 전담 간병인을 모집한다는 공고를 발견했다. 그 정도의 금액이라면 분명 임원급 이상의 인물을 돌보는 자리일 것이라 판단해 지원했다.그리고 마침내 내가 맡게 된 환자는 그토록 찾아 헤매던 원수, 한태산이었다.\n\n사건 전날인 11월 15일 일요일 오후, 나는 한태산이 평소 즐겨 찾던 빵집에서 케이크를 사 왔다. 아무 일도 없었다는 듯 태연하게 케이크를 먹는 한태산의 낯짝을 보고 있자니 부아가 치밀었다. 내일이면 수술을 받고 또다시 목숨을 연명할 한태산. 그 전에 반드시 내 손으로 그의 숨통을 끊어 놓으리라. 마침 내일은 부모님의 기일이다. 10년 전 그가 우리 부모님의 목숨을 앗아갔던 바로 그날이다. *나는 한태산을 교살할 목적으로 케이크 상자를 묶고 있던 포장끈을 몰래 챙겨두었다.\n\n사건 당일인 11월 16일 월요일 오후 10시 55분경, 나는 한태산이 평소 잠들기 전 즐겨 마시던 굿나잇 차에 미리 준비해 둔 수면제를 타서 건네주었다. 이후 곧바로 병실을 나와 병원 1층 편의점에서 한태산이 깊이 잠들기를 기다렸다. *차를 건네준 직후 병실을 나왔기 때문에 한태산이 차를 얼마나 마셨는지, 실제로 잠에 들었는지는 확인하지 못했다.\n\n오후 11시 45분경, 한태산이 충분히 잠들었을 것이라 생각한 나는 병실로 돌아왔다. 가방에서 미리 챙겨둔 케이크 포장끈을 꺼내 들고 한태산의 침대로 다가갔다. 그의 목 보호대 위로 포장끈을 감으려던 바로 그 순간, 나는 한태산이 이미 숨을 쉬지 않고 있다는 사실을 깨달았다. 한태산이 죽어 있었다. 당황한 나는 황급히 손에 쥐고 있던 포장끈을 병실 휴지통에 버린 뒤, 병실 밖에 있던 박간호에게 한태산의 죽음을 알렸다.",
+          timeline: [
+            { time: "09:00~12:00", event: "한태산 병실 출근 및 오전 간병 업무(식사 보조, 병실 정돈)." },
+            { time: "12:00~13:00", event: "한태산 점심 식사 보조 후 병실 휴게 공간에서 간단히 점심 식사." },
+            { time: "13:00~14:30", event: "한태산의 컨디션 체크 및 말벗. 전날 사 온 케이크를 한태산에게 내어줌." },
+            { time: "14:30~15:00", event: "강의사가 회진차 병실 방문.\n케이크를 먹고 있던 한태산에게 한소리 하는 것을 곁에서 지켜봄." },
+            { time: "15:00~22:40", event: "한태산의 수술 전 준비 보조 및 간병 업무." },
+            { time: "22:40~22:45", event: "한아들이 찾아와 잠시 병실 밖 복도로 자리를 비켜줌.\n*병실에서 고함소리가 오간 뒤, 5분 후 얼굴에 상처가 난 한아들이 병동을 뛰쳐나가는 것을 목격." },
+            { time: "22:45~22:55", event: "병실로 다시 들어가 한태산에게 *수면제를 탄 굿나잇 티를 내려준 뒤 병실을 나옴." },
+            { time: "22:55~23:45", event: "병원 1층 편의점에서 늦은 저녁을 먹으며 피해자가 잠들기를 기다림." },
+            { time: "23:45~23:50", event: "병실 복귀. 한태산의 사망을 확인하고 병실 밖으로 뛰쳐나가 박간호에게 사망 사실을 알림.\n*챙겨둔 케이크 포장끈으로 교살하려 다가갔으나 이미 숨져 있는 것을 발견하고 당황해 포장끈을 휴지통에 버림." }
+          ]
+        },
+
+        son: {
+          name: "한아들",
+          age: "35세",
+          subtitle: "태산그룹 장남",
+          shortDesc: "출입 기록: 오후 10:40",
+          cardImg: "./images/05.png",
+          icon: "⌚",
+          isCulprit: true,
+          culpritText: "당신은 범인입니다.",
+          profile: "태산그룹 한태산 회장의 첫째 아들. 5년 전까지 태산그룹에서 본부장으로 일했지만 경영이 적성에 맞지 않아 그만두고, 현재는 별다른 직업 없이 재벌 3세로 살아가고 있다. 화려한 명품을 걸치고 다니지만 어딘가 신경이 날카롭고 초조해 보인다.",
+          intro: "태산그룹 한태산 회장의 장남 한아들입니다. 예전엔 저도 그룹 본부장으로 일했었는데, 적성에 영 안 맞아서 그만두고 지금은 그냥 편하게 지내고 있습니다. 아버지와 사이가 크게 좋은 편은 아니지만 그렇다고 나쁜 사이도 아니었습니다. 입원하시는 날에도 제가 직접 모시고 왔고요. 사건 당일 밤 10시 40분쯤 수술 전날이라 아버지 병문안을 왔는데, 컨디션이 안 좋으셨는지 갑자기 화를 내시더라고요. 그래서 길게 안 있고 45분쯤 병실을 나와 집으로 향했습니다. 아버지가 갑자기 돌아가셨다는 소식을 듣고 저도 지금 너무 황당합니다.",
+          relations: [
+            { target: "한태산", desc: "아버지. 원래부터 다정한 부자지간은 아니었지만 최근들어 사이가 안 좋아졌다.", call: "아버지" },
+            { target: "강의사", desc: "아버지의 담당의.\n*피해자 입원 날 딱 한 번 인사했는데, 묘하게 아버지를 닮아 기분이 나빴다.", call: "의사양반" },
+            { target: "박간호", desc: "VIP 병동 수간호사. 초면이다.", call: "간호 아줌마" },
+            { target: "최간병", desc: "아버지의 간병인. 입원 날 잠깐 같이 있었는데 대화해 본 적은 없다.", call: "야, 너, 최간병" }
+          ],
+          secret: "5년 전 태산그룹 본부장이었던 나는 성과를 내기 위해 신약 임상시험을 무리하게 진행했고, 결국 한 실험 참가자를 죽음에 이르게 했다. 이에 분노한 아버지 한태산은 나를 해임시키고 회사에서 쫓아낸다. 이후 무료한 일상을 보내던 나는 도박에 손을 대기 시작했고, 눈덩이처럼 불어난 거액의 사채 빚을 감당하지 못해 결국 사채업자에게 신체포기각서까지 쓰게 되었다.\n\n채무 상환일인 11월 17일이 다가올 수록 불안해지는 마음에 매일 밤낮을 술로 지새웠다.  사건 당일인 11월 16일 오후 내내, 지인과 가족들에게 돈을 빌러 다녔으나 모두 거절당했다. 결국 난 밤 10시 40분경 성심병원 VIP 병동에 입원해 있는 아버지를 찾아가 돈 이야기를 꺼냈으나, 그가 던진 휴지곽에 얼굴을 맞아 상처만 얻은 채, 10시 45분경 병실을 뛰쳐나왔다.\n\n하루 종일 겪은 일들로 수치심과 모멸감이 밀려왔다. 쓰라린 속을 달래기 위해 근처 편의점에서 술을 마시던 중, 문득 내게 아직 마지막 동아줄이 남아 있다는 사실을 깨달았다. 바로 아버지의 유산이다. 하지만 아버지가 작성한 유언장에 내가 얼마나 많은 재산을 상속받도록 되어 있는지는 알 수 없었다. 어쩌면 내 몫이 단 한 푼도 없을지 모른다. 그렇다면 내가 원하는 대로 바꾸면 되는 것 아닌가? *나는 아버지의 병실에 몰래 들어가 유언장이 보관된 금고의 열쇠를 훔치기로 했다. 유언장을 조작한 뒤에는 아버지를 죽여서라도 유산을 손에 넣을 생각이었다. 지금의 지옥 같은 삶에서 벗어날 수만 있다면, 더 이상 그 어떤 짓도 두렵지 않았다.\n\n밤 11시 30분 경, 다행히 VIP 병동 복도 카운터에는 간호사가 아무도 없었고, 병실 문도 살짝 열려 있어 카드키를 찍지 않고 들어갈 수 있었다. 아버지는 세상 속 편한 얼굴로 잠들어 있었고, 그 낯짝을 보고있자니 부아가 치밀었다. 서둘러 서랍을 뒤지던 중 오싹한 시선이 느껴졌다. 고개를 돌려보니 아버지가 눈을 치켜뜨고 나를 노려보고 있었다. 순간 당황한 나는 침대 위의 베개를 집어 들고 아버지의 얼굴을 짖눌렀다. 발버둥 치는 아버지에게 손목을 깊게 긁혔고, 그 과정에서 손목시계의 연결핀이 빠져 어디론가 굴러갔다.\n\n아버지를 살해한 나는 금고 열쇠를 빼서 목에 걸었다. 타살 흔적을 감추기 위해 베개를 정리하고 스펀지 목 보호대를 다시 고정해 준 뒤 병동을 빠져나와 집으로 향했다. 아버지를 먼저 죽일 계획은 아니었지만, 괜찮다. 이제 아무도 모르게 유언장만 조작해 놓으면 난 이 지옥 같은 생활에서 탈출이다.",
+
+          timeline: [
+            { time: "10:00~12:00", event: "자택에서 기상 후 사채업자의 채무 독촉 전화를 받고 불안에 떪." },
+            { time: "12:00~14:00", event: "재벌 3세 지인과의 점심식사. 돈을 빌리려 했으나 거절당함." },
+            { time: "14:00~18:00", event: "집안 사람들에게 연락을 돌리며 돈을 빌려 달라 요청했지만 모두에게 무시당함." },
+            { time: "18:00~22:00", event: "자택에서 술을 마시며 채무 상환일(11월 17일) 압박에 시달리다 직접 아버지를 찾아가기로 결심." },
+            { time: "22:00~22:40", event: "택시타고 성심병원 이동." },
+            { time: "22:40~22:45", event: "VIP 병실 방문. 최간병을 밖으로 내보낸 뒤 아버지에게 돈을 요구했으나 거절당하고, 아버지가 던진 휴지곽에 맞아 얼굴에 상처를 입고 뛰쳐나옴." },
+            { time: "22:50~23:30", event: "병원 인근 편의점에서 분노와 초조함에 떨며 범행을 결심." },
+            { time: "23:30~23:40", event: "*VIP 병동 재방문.\n카운터가 비어 있고 병실 문이 살짝 열려 있어 카드키 기록 없이 침입. 서랍을 뒤지다 깬 아버지를 베개로 질식시켜 살해함. 몸싸움 중 손목을 긁히고 명품 시계 연결핀이 바닥에 떨어짐. 금고 열쇠를 챙기고 베개와 목 보호대를 정리한 뒤 도주." },
+            { time: "23:40~", event: "병원을 빠져나와 택시타고 귀가." }
+          ]
+        }
+      },
+
+      /* =====================================================================
+         전체공개카드 8장 (현장감식)
+         - backImg: 조사 현장 판에 보일 카드 표지(뒷면) 이미지 (예: "./images/파일명.png")
+         - img: 카드를 뽑았을 때 팝업과 공용 증거함에 보일 앞면 이미지
+         ===================================================================== */
+      publicCards: [
+        { id: "pub_1", title: "병실 화분", backImg: "", img: "./images/06.jpeg", desc: "KCl(염화칼륨) 성분이 검출되었다." },
+        { id: "pub_2", title: "병실 바닥에 떨어진 주사기", backImg: "", img: "./images/07.jpeg", desc: "사용하지 않은 새 것이다." },
+        { id: "pub_3", title: "박간호 손등 상처", backImg: "", img: "./images/08.png", desc: "피해자의 DNA 검출" },
+        { id: "pub_4", title: "찻잔", backImg: "", img: "./images/09.jpeg", desc: "다량의 수면제가 검출 됐으나, \n남은 차의 양으로 보아 피해자는 \n소량의 수면제를 복용했을 것으로 추정" },
+        { id: "pub_5", title: "쓰레기통", backImg: "", img: "./images/10.png", desc: "케익 포장끈에서 피해자의 목 보호대와 같은 성분 검출." },
+        { id: "pub_6", title: "베개에 묻은 이물질", backImg: "", img: "./images/11.jpeg", desc: "피해자의 타액 검출" },
+        { id: "pub_7", title: "금속 핀", backImg: "", img: "./images/12.jpeg", desc: "피해자 베개 옆에서 발견된 특수 합금 소재의 초소형 연결핀. \n주로 고가의 시계 브랜드에 사용된다." },
+        { id: "pub_8", title: "한아들 손목 상처", backImg: "", img: "./images/13.png", desc: "피해자의 DNA 검출" }
+      ],
+
+      /* =====================================================================
+         개인증거카드 20장 (용의자 4명 × 각 5장)
+         - backImg: 조사 현장 판에 보일 카드 표지(뒷면) 이미지 (예: "./images/파일명.png")
+         - img: 카드를 뽑았을 때 팝업과 내 수첩에 보일 앞면 이미지
+         ===================================================================== */
+      personalCards: [
+        // 1. 강의사 (5장)
+        { id: "doc_1", owner: "doctor", title: "친자확인서", backImg: "", img: "./images/14.png", desc: "한태산과 강의사의 DNA가 99.9% 일치한다." },
+        { id: "doc_2", owner: "doctor", title: "과거사진", backImg: "", img: "./images/15.png", desc: "강의사 엄마와 한태산이 연인시절 찍은 사진이다." },
+        { id: "doc_3", owner: "doctor", title: "약물병", backImg: "", img: "./images/16.jpeg", desc: "내용물이 없는 빈 병이다. 'KCl'라고 적혀있다." },
+        { id: "doc_4", owner: "doctor", title: "일기장", backImg: "", img: "./images/17.png", desc: "한태산을 향한 원망과 분노의 글이 적혀있다." },
+        { id: "doc_5", owner: "doctor", title: "의학서적", backImg: "", img: "./images/18.jpeg", desc: "KCl 원액에 대한 설명이 적혀있다.\n*KCl : 정맥에 빠르게 주입하면 \n즉각적인 심정지를 일으키는 대표 약물" },
+
+        // 2. 박간호 (5장)
+        { id: "nur_1", owner: "nurse", title: "가방", backImg: "", img: "./images/19.jpeg", desc: "캐비닛 안 가방에 사용한 흔적이 없는 약물병이 들어있다. \n'베쿠로늄' 이라고 적혀있다." },
+        { id: "nur_2", owner: "nurse", title: "폴라로이드 사진", backImg: "", img: "./images/20.png", desc: "박간호의 다이어리에서 발견됐다. \n'사랑하는 내 동생' 이라 적혀있는 오래된 폴라로이드 사진이다." },
+        { id: "nur_3", owner: "nurse", title: "문자메시지", backImg: "", img: "./images/21.png", desc: "태산그룹 연구원과의 대화 메시지. \n태산그룹 임상시험으로 박동생이 죽었다는 내용이다." },
+        { id: "nur_4", owner: "nurse", title: "다이어리", backImg: "", img: "./images/22.png", desc: "태산그룹의 비리기사를 모아둔 다이어리다. \n한태산의 병력, 입원일정 등도 함께 정리돼 있다." },
+        { id: "nur_5", owner: "nurse", title: "의학서적", backImg: "", img: "./images/23.jpeg", desc: "베쿠로늄 원액에 대한 설명이 적혀있다.\n*베쿠로늄: 마취 유도 시 근육을 이완시키는 강력한 근이완제.\n과다 투여 시 호흡근이 마비되어 질식 및 심정지에 이르게 함." },
+
+        // 3. 최간병 (5장)
+        { id: "care_1", owner: "caregiver", title: "영수증", backImg: "", img: "./images/24.png", desc: "병원 인근 편의점에서 결제한 내역이 찍혀있다." },
+        { id: "care_2", owner: "caregiver", title: "채용 탈락 문자", backImg: "", img: "./images/25.png", desc: "태산그룹 공개채용 불합격 안내문자 여러 건" },
+        { id: "care_3", owner: "caregiver", title: "수면제", backImg: "", img: "./images/26.png", desc: "최간병 가방에서 발견된 수면유도제. \n분홍색 알약이 여러 알 들어있다." },
+        { id: "care_4", owner: "caregiver", title: "카톡메시지", backImg: "", img: "./images/27.png", desc: "형사와 주고받은 카톡메시지. \n뺑소니 사건의 조작·은폐를 추궁하고 있다." },
+        { id: "care_5", owner: "caregiver", title: "시체검안서", backImg: "", img: "./images/28.png", desc: "최간병 부모님의 시체검안서" },
+
+        // 4. 한아들 (5장)
+        { id: "son_1", owner: "son", title: "금고 열쇠", backImg: "", img: "./images/29.jpeg", desc: "한태산의 개인금고 열쇠. 한아들의 목에 걸려있었다." },
+        { id: "son_2", owner: "son", title: "신체포기각서", backImg: "", img: "./images/30.png", desc: "채무 불이행 시 신체를 포기한다는 내용이 적힌 각서.\n한아들의 지장이 찍혀 있다." },
+        { id: "son_3", owner: "son", title: "명품 시계", backImg: "", img: "./images/31.jpeg", desc: "한아들의 주머니에 들어있던 수천만원 대 명품 시계.\n시계줄을 고정하는 연결핀 한쪽이 빠져있었다." },
+        { id: "son_4", owner: "son", title: "영수증 (GS25)", backImg: "", img: "./images/32.png", desc: "병원 인근 편의점에서 결제한 내역이 찍혀있다." },
+        { id: "son_5", owner: "son", title: "채무 독촉장", backImg: "", img: "./images/33.png", desc: "채무 변제 기한이 명시된 거액의 채무 독촉장" }
+      ],
+
+      /* =====================================================================
+         사건 해설지 (성심병원 살인사건-해설지.pdf 전문 반영)
+         ===================================================================== */
+      solutionDetail: {
+        culpritKey: "son",
+        culpritName: "한아들 (35세, 태산그룹 장남)",
+        causeOfDeath: "베개에 의한 질식사 (산소 결핍으로 인한 심정지)",
+        motive: "5년 전 신약 임상시험 사망 사고의 책임을 지고 회사에서 해임된 뒤, 도박으로 거액의 사채 빚과 신체포기각서까지 쓰게 되었다. 채무 상환일(11월 17일)이 코앞으로 다가오자 아버지 한태산의 유산을 노리고 개인 금고 열쇠를 훔치려다 잠에서 깬 한태산을 우발적으로 살해했다.",
+        timeline: [
+          {
+            time: "22:40~22:45",
+            title: "1차 충돌\n(한아들)",
+            desc: "돈이 급해진 한아들이 병실을 찾아가 간병인 최간병을 복도로 내보낸 뒤 한태산에게 돈을 요구했다. 분노한 한태산이 휴지곽을 집어 던져 한아들은 얼굴에 상처를 입은 채 병실을 뛰쳐나갔다."
+          },
+          {
+            time: "22:45~22:55",
+            title: "수면제 차\n(최간병)",
+            desc: "10년 전 한태산의 음주 뺑소니 사고로 부모님을 잃고 복수를 계획한 최간병이 병실로 돌아와, 한태산이 평소 자기 전에 마시던 굿나잇 차에 수면제를 타서 건넸다."
+          },
+          {
+            time: "22:55~23:10",
+            title: "복수의 준비\n(최간병·박간호)",
+            desc: "최간병은 한태산이 잠들기를 기다리며 병원 1층 편의점(CU 성심병원점)으로 내려갔다. 최간병이 병동을 비운 것을 확인한 수간호사 박간호는 5년 전 태산그룹 신약 임상시험 부작용으로 사망한 막내동생의 복수를 위해 탈의실 캐비닛에서 근이완제 '베쿠로늄'을 챙겨 나왔다."
+          },
+          {
+            time: "23:10~23:15",
+            title: "살인 미수①\n(강의사)",
+            desc: "한태산의 사생아인 강의사는 전날 밤 친자확인서를 내밀었다가 모욕당한 것에 분노해, 치사량의 '염화칼륨' 원액과 주사기를 들고 비상계단으로 몰래 병실에 들어왔다. 잠든 한태산의 수액에 약물을 투입하려던 순간 박간호가 병실로 들어오자, 당황한 강의사는 주사기를 바닥에 떨어뜨리고 링거를 확인하는 척하며 병실 화분에 염화칼륨을 쏟아부은 뒤 빈 약병만 챙겨 황급히 퇴근했다."
+          },
+          {
+            time: "23:15~23:20",
+            title: "살인 미수②\n(박간호)",
+            desc: "병실 안에서 강의사와 마주친 박간호는 지금 한태산이 죽으면 자신이 범인으로 몰릴 것이라 판단해 범행을 포기했다. 의심을 피하려 5분간 병실을 살피는 척하다 23:20경 병실을 나왔는데, 이때 너무 당황한 탓에 피해자의 상태를 확인하지 못했고 병실 문도 완전히 닫지 않아 문단속을 놓쳤다. 이후 23:40까지 탈의실 캐비닛에 약물을 다시 숨기고 마음을 진정시키느라 카운터 자리를 비웠다."
+          },
+          {
+            time: "23:30~23:40",
+            title: "진범의 살해\n(한아들)",
+            desc: "병원 건너편 편의점(GS25 성심사거리점)에서 소주를 마시며 초조함에 떨던 한아들은 유언장을 조작하기 위해 유언장이 들어있는 금고 열쇠를 훔치러 병동에 재방문했다. 마침 카운터가 비어 있고 병실 문이 살짝 열려 있어 카드키 출입 기록을 남기지 않고 침입할 수 있었다. 서랍을 뒤지던 중 한태산이 잠에서 깨어나자 당황한 한아들은 침대 위의 베개를 집어 들어 숨통을 조였다. 몸싸움 과정에서 한태산의 손톱에 손목을 깊게 긁혔고, 차고 있던 명품 시계의 연결핀이 빠져 떨어졌다. 한아들은 금고 열쇠를 챙긴 뒤 타살 흔적을 감추기 위해 베개를 정리하고 스펀지 목 보호대를 다시 채워 둔 채 도주했다."
+          },
+          {
+            time: "23:45~23:50",
+            title: "시신 발견\n(최간병)",
+            desc: "한태산이 수면제 차를 마시고 깊이 잠들었을 것이라 생각한 최간병이 전날 챙겨둔 케이크 포장끈으로 교살하려고 병실에 복귀했다. 그러나 한태산이 이미 숨져 있는 것을 발견하고 깜짝 놀라 포장끈을 휴지통에 버린 뒤, 밖으로 뛰쳐나가 박간호에게 사망 사실을 알렸다."
+          }
+        ],
+        tricks: [
+          {
+            head: "1. 카드키 기록이 없는 이유",
+            body: "23:20경 박간호가 당황한 채 병실 문을 제대로 닫지 않고 나왔고, 23:40까지 간호사 카운터마저 비워둔 틈을 타 한아들이 출입 기록 없이 병실에 들어갈 수 있었다."
+          },
+          {
+            head: "2. 세 명의 살인 미수자",
+            body: "강의사(염화칼륨), 박간호(베쿠로늄), 최간병(수면제 및 케이크 포장끈) 모두 한태산을 살해할 동기와 실행 계획이 있었지만, 서로의 타이밍이 엇갈리거나 이미 피해자가 사망한 상태여서 실제 사인인 '질식사'와는 무관하다."
+          },
+          {
+            head: "3. 한아들을 가리키는 스모킹 건 3가지",
+            body: "• 베개에 묻은 타액: 실제 살해에 사용된 범행 도구.\n• 베개 옆에 떨어진 특수 합금 시계 핀: 한아들이 소지한 수천만 원대 명품 시계에서 빠진 연결핀.\n• 한아들 손목 상처의 피해자 DNA: 22:40 첫 방문 때는 한태산이 휴지곽만 집어 던졌으므로, 손목의 긁힌 상처는 23:30 범행 당시 몸싸움의 결정적 증거다."
+          }
+        ],
+        epilogueIntro: "모든 사건이 종결된 후, 한아들이 목숨을 걸고 훔쳐낸 열쇠로 한태산 회장의 개인 금고가 열렸다. 그러나 그 안에 들어 있던 자필 유언장에는 한아들이 기대했던 유산 상속 내용은 단 한 줄도 적혀 있지 않았다.",
+        willText: "\"장남 한아들은 5년 전 무리한 임상시험 강행으로 무고한 생명을 앗아가고도 반성 없이 방탕한 생활을 이어가고 있으므로, 내 모든 재산과 경영권 상속에서 영구히 제외한다. 개인 재산의 절반은 의학 연구 재단에 사회 환원하며, 나머지 절반은 내가 평생 외면해 온 또 다른 아들 강의사에게 남긴다. 아비로서 떳떳하지 못했던 죄를 이것으로나마 속죄하고자 한다.\"",
+        epilogueOutro: "결국 한아들은 자신에게 단 한 푼도 돌아오지 않을 빈껍데기 유산을 노리고 친아버지를 살해한 셈이 되었고, 평생 친부를 원망하며 복수의 칼날을 갈았던 강의사는 뒤늦게 발견된 유언장 앞에서 복잡한 회한에 잠기게 되었다."
+      }
+    };
+
+    /* =====================================================================
+       [게임 엔진 로직]
+       ===================================================================== */
+    const PHASES = [
+      { id: "prep",    name: "역할 선택 & 롤북 숙지 (10분)", desc: "인물카드를 선택한 뒤 본인의 롤북(비밀 설정·행적)을 숙지하세요.", isInv: false },
+      { id: "intro",   name: "자기소개 (5분)",               desc: "플레이어 전원이 돌아가며 내 롤북의 [자기소개 대본]을 읽어주세요.", isInv: false },
+      { id: "inv1",    name: "1차 조사 (5분)",               desc: "타인의 개인증거카드 또는 현장감식을 선택하세요.", isInv: true, round: 1 },
+      { id: "disc1",   name: "1차 토론 (10분)",              desc: "조사한 내용을 바탕으로 자유롭게 토론합니다. (개인카드는 구두 설명만 가능)", isInv: false },
+      { id: "inv2",    name: "2차 조사 (5분)",               desc: "추가 단서를 조사하세요. (탐정은 +1장 베네핏)", isInv: true, round: 2 },
+      { id: "disc2",   name: "2차 토론 (10분)",              desc: "탐정보조시트(피해자 사인)가 공개되었습니다! [공용 증거함] 탭을 확인하세요.", isInv: false },
+      { id: "inv3",    name: "3차 조사 (5분)",               desc: "마지막 조사입니다. (기본 2장 / 현장감식은 1회 제한)", isInv: true, round: 3 },
+      { id: "disc3",   name: "최후토론 (15분)",              desc: "모든 단서를 종합하여 범인을 추리하세요.", isInv: false },
+      { id: "end",     name: "범인투표 & 해설 공개",         desc: "최종 범인을 지목하고 사건의 전말(해설지)을 확인하세요!", isInv: false }
+    ];
+
+    let state = {
+      introConfirmed: false,   // 게임 설명 확인 여부
+      mode: 5,
+      currentRole: null,
+      phaseIdx: 0,
+      claimedBy: {},
+      picksUsedThisTurn: 0,
+      publicUsedThisTurn: false,
+      votedSuspect: null,      // 최종 투표에서 지목한 용의자 키
+      solutionRevealed: false  // 해설지 공개 여부
+    };
+
+    /* 게임 설명 체크박스 & 화면 전환 */
+    function toggleIntroConfirm() {
+      const checked = document.getElementById("confirmIntroCheck").checked;
+      document.getElementById("startRoleSelectBtn").disabled = !checked;
+    }
+
+    function completeIntroGuide() {
+      state.introConfirmed = true;
+      renderAll();
+      openTab("tab-select", document.getElementById("btn-tab-select"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showIntroGuide() {
+      state.introConfirmed = false;
+      const checkEl = document.getElementById("confirmIntroCheck");
+      checkEl.checked = false;
+      document.getElementById("startRoleSelectBtn").disabled = true;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getMaxPicksForCurrentTurn() {
+      const phase = PHASES[state.phaseIdx];
+      if (!phase.isInv || !state.currentRole) return 0;
+      if (state.mode === 4) return 2;
+
+      let base = (phase.round === 3) ? 2 : 1;
+      if (state.currentRole === "detective" && (phase.round === 2 || phase.round === 3)) {
+        base += 1;
+      }
+      return base;
+    }
+
+    function selectCharacter(roleKey) {
+      if (state.mode === 4 && roleKey === "detective") {
+        return alert("현재 4인 모드(탐정 제외)로 설정되어 있어 탐정을 선택할 수 없습니다.");
+      }
+      state.introConfirmed = true;
+      state.currentRole = roleKey;
+      document.getElementById("roleSelect").value = roleKey;
+      renderAll();
+
+      const storyTabBtn = document.getElementById("btn-tab-story");
+      openTab("tab-story", storyTabBtn);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchRoleFromDropdown() {
+      const val = document.getElementById("roleSelect").value;
+      if (!val) {
+        state.currentRole = null;
+        renderAll();
+        if (state.introConfirmed) {
+          openTab("tab-select", document.getElementById("btn-tab-select"));
+        }
+        return;
+      }
+      selectCharacter(val);
+    }
+
+    function resetGame() {
+      state.mode = parseInt(document.getElementById("modeSelect").value, 10);
+      const roleSelect = document.getElementById("roleSelect");
+      roleSelect.options[1].disabled = (state.mode === 4);
+
+      state.introConfirmed = false;
+      const checkEl = document.getElementById("confirmIntroCheck");
+      if (checkEl) checkEl.checked = false;
+      const startBtn = document.getElementById("startRoleSelectBtn");
+      if (startBtn) startBtn.disabled = true;
+
+      state.currentRole = null;
+      roleSelect.value = "";
+      state.phaseIdx = 0;
+      state.claimedBy = {};
+      state.picksUsedThisTurn = 0;
+      state.publicUsedThisTurn = false;
+      state.votedSuspect = null;
+      state.solutionRevealed = false;
+
+      renderAll();
+      openTab("tab-select", document.getElementById("btn-tab-select"));
+    }
+
+        function nextPhase() {
+      if (!state.introConfirmed) {
+        return alert("먼저 [게임 설명] 내용을 확인하고 역할 선택으로 넘어가 주세요.");
+      }
+      if (state.phaseIdx < PHASES.length - 1) {
+        state.phaseIdx++;
+        state.picksUsedThisTurn = 0;
+        state.publicUsedThisTurn = false;
+        renderAll();
+
+        const currentPhase = PHASES[state.phaseIdx];
+        if (currentPhase.id === "intro" && state.currentRole) {
+          openTab("tab-story", document.getElementById("btn-tab-story"));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        if (currentPhase.id === "inv1" && state.currentRole) {
+          openTab("tab-investigate", document.getElementById("btn-tab-investigate"));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        if (currentPhase.id === "disc1" || currentPhase.id === "disc2" || currentPhase.id === "disc3") {
+          openDiscModal(currentPhase.id);
+        }
+        if (currentPhase.id === "end") {
+          openTab("tab-solution", document.getElementById("btn-tab-solution"));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      } else {
+        openTab("tab-solution", document.getElementById("btn-tab-solution"));
+        alert("마지막 단계입니다. 최종 범인을 지목하고 해설지를 확인하세요!");
+      }
+    }
+
+
+    function simulateOthersPick() {
+      const unclaimed = [
+        ...GAME_DATA.personalCards.filter(c => !state.claimedBy[c.id]),
+        ...GAME_DATA.publicCards.filter(c => !state.claimedBy[c.id])
+      ];
+      if (unclaimed.length === 0) return alert("남은 카드가 없습니다.");
+      const randomCard = unclaimed[Math.floor(Math.random() * unclaimed.length)];
+      state.claimedBy[randomCard.id] = "other_player";
+      renderAll();
+      const ownerName = randomCard.owner ? ` (${GAME_DATA.roles[randomCard.owner].name})` : " (현장감식)";
+      alert(`[시뮬레이션] 다른 플레이어가 '${randomCard.title}'${ownerName} 카드를 먼저 선점했습니다!`);
+    }
+
+    function pickCard(cardId, isPublic) {
+      if (!state.currentRole) {
+        return alert("먼저 [역할 선택] 탭에서 인물카드를 선택해 주세요.");
+      }
+      const phase = PHASES[state.phaseIdx];
+      if (!phase.isInv) {
+        return alert("현재는 조사 단계가 아닙니다. 상단 [다음 단계 진행]을 눌러주세요.");
+      }
+      if (state.claimedBy[cardId]) {
+        return alert("이미 다른 플레이어가 선점하여 선택할 수 없습니다.");
+      }
+      const maxPicks = getMaxPicksForCurrentTurn();
+      if (state.picksUsedThisTurn >= maxPicks) {
+        return alert(`이번 조사 라운드의 선택 기회(${maxPicks}장)를 모두 사용했습니다.`);
+      }
+      if (isPublic && state.publicUsedThisTurn) {
+        return alert("현장감식(전체공개카드)은 한 턴에 최대 1회만 진행할 수 있습니다.");
+      }
+
+      state.claimedBy[cardId] = state.currentRole;
+      state.picksUsedThisTurn++;
+      if (isPublic) state.publicUsedThisTurn = true;
+
+      const cardObj = isPublic
+        ? GAME_DATA.publicCards.find(c => c.id === cardId)
+        : GAME_DATA.personalCards.find(c => c.id === cardId);
+
+      showModal(cardObj, isPublic);
+      renderAll();
+    }
+
+    function showModal(card, isPublic) {
+      const prefix = isPublic ? "" : `[${GAME_DATA.roles[card.owner].name}의 개인증거] `;
+      document.getElementById("modalTitle").innerText = prefix + card.title;
+      document.getElementById("modalDesc").innerText = card.desc;
+      const imgEl = document.getElementById("modalImg");
+      if (card.img) {
+        imgEl.src = card.img;
+        imgEl.style.display = "block";
+      } else {
+        imgEl.style.display = "none";
+      }
+      document.getElementById("cardModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("cardModal").classList.remove("open");
+    }
+
+    /* 사건 현장 사진 팝업 열기 / 닫기 */
+    function openSceneModal() {
+      const imgEl = document.getElementById("sceneModalImg");
+      imgEl.src = GAME_DATA.sceneImg || "./images/0. 사건현장.png";
+      document.getElementById("sceneModal").classList.add("open");
+    }
+
+    function closeSceneModal() {
+      document.getElementById("sceneModal").classList.remove("open");
+    }
+
+    /* 토론 시작 팝업 열기 / 닫기 */
+       /* 토론 시작 팝업 열기 / 닫기 */
+    function openDiscModal(phaseId) {
+      const discConfig = {
+        disc1: {
+          badge: "1차 토론 (10분)",
+          title: "1차 토론을 시작합니다!",
+          desc: "조사한 단서와 알리바이를 바탕으로 자유롭게 토론해 주세요.\n토론이 끝나면 [다음 단계 진행 ▶] 버튼을 눌러 2차 조사로 넘어가주세요.",
+          showUnlock: false
+        },
+        disc2: {
+          badge: "2차 토론 (10분)",
+          title: "2차 토론을 시작합니다!",
+          desc: "새로 확보한 단서와 피해자 사인을 바탕으로 토론을 진행해 주세요.\n토론이 끝나면 [다음 단계 진행 ▶] 버튼을 눌러 3차 조사로 넘어가주세요.",
+          showUnlock: true
+        },
+        disc3: {
+          badge: "최후토론 (15분)",
+          title: "최후토론을 시작합니다!",
+          desc: "지금까지 확보한 단서를 종합하여 범인을 추리하고 최후 변론을 진행해 주세요.\n토론이 끝나면 [다음 단계 진행 ▶] 버튼을 눌러 범인 투표로 넘어가주세요.",
+          showUnlock: false
+        }
+      };
+
+      const cfg = discConfig[phaseId];
+      if (!cfg) return;
+
+      document.getElementById("discModalBadge").innerText = cfg.badge;
+      document.getElementById("discModalTitle").innerText = cfg.title;
+      document.getElementById("discModalDesc").innerText = cfg.desc;
+      document.getElementById("discUnlockBox").style.display = cfg.showUnlock ? "block" : "none";
+      document.getElementById("discGoPublicBtn").style.display = cfg.showUnlock ? "inline-block" : "none";
+      document.getElementById("discModal").classList.add("open");
+    }
+
+
+    function closeDiscModal() {
+      document.getElementById("discModal").classList.remove("open");
+    }
+
+    function goToPublicFromDiscModal() {
+      closeDiscModal();
+      openTab("tab-public", document.getElementById("btn-tab-public"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal();
+        closeSceneModal();
+        closeDiscModal();
+      }
+    });
+
+    function openTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btnEl.classList.add("active");
+    }
+
+    /* 최종 범인 지목 처리 */
+    function accuseSuspect(suspectKey) {
+      state.votedSuspect = suspectKey;
+      state.solutionRevealed = true;
+      renderSolution();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function revealSolutionDirectly() {
+      state.votedSuspect = null;
+      state.solutionRevealed = true;
+      renderSolution();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCharacterSelection() {
+      const grid = document.getElementById("charSelectGrid");
+      grid.innerHTML = "";
+      const roleOrder = ["detective", "doctor", "nurse", "caregiver", "son"];
+
+      roleOrder.forEach(key => {
+        const r = GAME_DATA.roles[key];
+        const isDisabled = (state.mode === 4 && key === "detective");
+        const isSelected = (state.currentRole === key);
+
+        const card = document.createElement("div");
+        card.className = "char-card" + (isDisabled ? " disabled" : "") + (isSelected ? " selected" : "");
+
+        const imgContent = r.cardImg
+          ? `<img src="${r.cardImg}" alt="${r.name} 인물카드" />`
+          : `<div class="char-placeholder">
+               <span class="icon">${r.icon}</span>
+               <strong>${r.name} 인물카드</strong>
+               <span>(이미지 경로 연결 가능)</span>
+             </div>`;
+
+        card.innerHTML = `
+          <div class="char-img-wrap">
+            ${imgContent}
+            ${isSelected ? `<div class="selected-ribbon">현재 선택됨</div>` : ""}
+          </div>
+          <div class="char-body">
+            <div>
+              <div class="char-role-tag">${r.subtitle}</div>
+              <h3>${r.name} ${r.age !== "미상" ? `(${r.age})` : ""}</h3>
+              <p>${isDisabled ? "4인 모드에서는 제외되는 역할입니다." : r.shortDesc}</p>
+            </div>
+            <button class="char-select-btn" ${isDisabled ? "disabled" : ""}>
+              ${isDisabled ? "선택 불가" : (isSelected ? "롤북 다시 보기" : "이 인물 선택하기")}
+            </button>
+          </div>
+        `;
+
+        if (!isDisabled) {
+          card.onclick = () => selectCharacter(key);
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function renderRoleBook(roleKey) {
+      const container = document.getElementById("roleBookContainer");
+      const alertBox = document.getElementById("culpritAlertBox");
+      const speechBanner = document.getElementById("introSpeechBanner");
+      const isIntroPhase = (PHASES[state.phaseIdx].id === "intro");
+
+      speechBanner.style.display = isIntroPhase ? "block" : "none";
+
+      if (!roleKey) {
+        alertBox.style.display = "none";
+        container.innerHTML = `
+          <div class="info-box" style="text-align:center; padding:36px 20px;">
+            <h3>🎭 아직 선택된 역할이 없습니다</h3>
+            <p style="margin-bottom:16px; color:var(--text-muted);">왼쪽 [역할 선택] 탭에서 본인의 인물카드를 선택하시면 비밀 롤북이 열립니다.</p>
+            <button class="primary" onclick="openTab('tab-select', document.getElementById('btn-tab-select'))">인물카드 선택하러 가기</button>
+          </div>
+        `;
+        return;
+      }
+
+      const r = GAME_DATA.roles[roleKey];
+      const badgeClass = r.isCulprit ? "guilty" : "innocent";
+
+      alertBox.style.display = "block";
+      alertBox.className = `culprit-banner ${badgeClass}`;
+      alertBox.innerText = r.culpritText;
+
+      const relationsRows = r.relations.map(rel => `
+        <tr>
+          <th>${rel.target}</th>
+          <td style="white-space:pre-line;">${rel.desc}</td>
+          <td style="width:180px; white-space:nowrap; color:var(--gold);">호칭: ${rel.call}</td>
+        </tr>
+      `).join("");
+
+      const timelineRows = r.timeline.map(t => `
+        <tr>
+          <td class="time-col">${t.time}</td>
+          <td style="white-space:pre-line;">${t.event}</td>
+        </tr>
+      `).join("");
+
+      container.innerHTML = `
+        <div class="info-box">
+          <h3>${r.name} (${r.age}) 롤북</h3>
+          <p><strong>[기본 프로필]</strong>\n${r.profile}</p>
+          <div style="margin-top:16px;">
+            <strong>[자기소개 대본] ${isIntroPhase ? "<span style='color:var(--gold); font-size:0.86rem;'>◀ 지금 이 대본을 읽어주세요!</span>" : ""}</strong>
+            <div class="intro-quote ${isIntroPhase ? "active-speech" : ""}">${r.intro}</div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h3>인물 관계</h3>
+          <table class="rb-table">
+            <tbody>${relationsRows}</tbody>
+          </table>
+        </div>
+
+        <div class="info-box" style="border-color: #4a3535;">
+          <h3>숨겨진 정보</h3>
+          <p>${r.secret}</p>
+        </div>
+
+        <div class="info-box">
+          <h3>사건 당일 행적</h3>
+          <table class="rb-table">
+            <tbody>${timelineRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderSolution() {
+      const container = document.getElementById("solutionContainer");
+      const phase = PHASES[state.phaseIdx];
+      const sol = GAME_DATA.solutionDetail;
+
+      if (phase.id !== "end" && !state.solutionRevealed) {
+        container.innerHTML = `
+          <div class="info-box" style="text-align:center; padding:42px 20px;">
+            <h3>🔒 아직 사건이 진행 중입니다</h3>
+            <p style="color:var(--text-muted); margin-bottom:18px;">
+              최후토론까지 마친 뒤 상단 [다음 단계 진행 ▶] 버튼을 눌러<br/>
+              <strong>[범인투표 & 해설 공개]</strong> 단계에 진입하면 범인 지목 및 해설지가 열립니다.
+            </p>
+            <button onclick="revealSolutionDirectly()">(테스트용) 스포일러 해설지 미리 보기</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (!state.solutionRevealed) {
+        const suspects = ["doctor", "nurse", "caregiver", "son"];
+        const voteButtons = suspects.map(key => {
+          const r = GAME_DATA.roles[key];
+          return `
+            <button class="vote-btn" onclick="accuseSuspect('${key}')">
+              <strong>${r.name} (${r.age})</strong>
+              <span>${r.subtitle}</span>
+            </button>
+          `;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="info-box" style="text-align:center; border-color: var(--accent);">
+            <h3 style="justify-content:center; font-size:1.25rem;">🗳️ 최종 범인 지목 (투표)</h3>
+            <p style="color:var(--text-muted); margin-bottom:12px;">
+              모든 단서와 알리바이를 종합하여 한태산 회장을 살해한 <strong>범인</strong>을 지목하세요.<br/>
+              지목 즉시 검거 결과와 사건의 전말(해설지)이 공개됩니다.
+            </p>
+            <div class="vote-grid">${voteButtons}</div>
+            <button style="margin-top:8px; font-size:0.82rem; color:var(--text-muted);" onclick="revealSolutionDirectly()">
+              투표 건너뛰고 해설지 바로 열기
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      let verdictHtml = "";
+      if (state.votedSuspect) {
+        const isWin = (state.votedSuspect === sol.culpritKey);
+        const pickedName = GAME_DATA.roles[state.votedSuspect].name;
+        verdictHtml = isWin
+          ? `<div class="verdict-box win">
+               <h2>🎉 범인 검거 성공!</h2>
+               <p>지목한 <strong>${pickedName}</strong>(이)가 한태산 회장을 살해한 범인이 맞습니다!</p>
+             </div>`
+          : `<div class="verdict-box lose">
+               <h2>💥 범인 검거 실패!</h2>
+               <p>지목한 <strong>${pickedName}</strong>은(는) 범인이 아니었습니다. 진짜 범인은 <strong>한아들</strong>이었습니다!</p>
+             </div>`;
+      }
+
+      const timelineRows = sol.timeline.map(row => `
+        <tr>
+          <td class="time-col">${row.time}</td>
+          <th style="width:130px; white-space:pre-line;">${row.title}</th>
+          <td style="white-space:pre-line;">${row.desc}</td>
+        </tr>
+      `).join("");
+
+      const tricksHtml = sol.tricks.map(t => `
+        <li>
+          <strong style="color:var(--gold); display:block; margin-bottom:4px;">${t.head}</strong>
+          <span style="white-space:pre-line; color:#dde2ec;">${t.body}</span>
+        </li>
+      `).join("");
+
+      container.innerHTML = `
+        ${verdictHtml}
+
+        <div class="info-box" style="border-color: var(--accent);">
+          <h3>⚖️ 01. 진범의 정체 및 범행 수법</h3>
+          <table class="rb-table">
+            <tbody>
+              <tr>
+                <th>범인</th>
+                <td><strong style="color:#ff8a8a; font-size:1.02rem;">${sol.culpritName}</strong></td>
+              </tr>
+              <tr>
+                <th>사인 및 범행 도구</th>
+                <td>${sol.causeOfDeath}</td>
+              </tr>
+              <tr>
+                <th>범행 동기</th>
+                <td>${sol.motive}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-box">
+          <h3>🕰️ 02. 11월 16일 밤, VIP 병실의 진실 (타임라인)</h3>
+          <table class="rb-table">
+            <tbody>${timelineRows}</tbody>
+          </table>
+        </div>
+
+        <div class="info-box">
+          <h3>🔎 03. 핵심 단서 및 트릭 해설</h3>
+          <ul class="clue-list">${tricksHtml}</ul>
+        </div>
+
+        <div class="info-box" style="border-color: var(--gold);">
+          <h3>📜 04. [에필로그] 한태산 회장의 개인 금고 속 유언장</h3>
+          <p>${sol.epilogueIntro}</p>
+          <div class="epilogue-paper">
+            <strong style="color:var(--gold); display:block; margin-bottom:8px;">[한태산 회장 자필 유언장 전문]</strong>
+            ${sol.willText}
+          </div>
+          <p>${sol.epilogueOutro}</p>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const introEl = document.getElementById("introScreen");
+      const mainEl = document.getElementById("mainGameWorkspace");
+      if (!state.introConfirmed) {
+        introEl.style.display = "block";
+        mainEl.style.display = "none";
+      } else {
+        introEl.style.display = "none";
+        mainEl.style.display = "block";
+      }
+
+      const phase = PHASES[state.phaseIdx];
+      document.getElementById("phaseName").innerText = phase.name;
+      document.getElementById("phaseDesc").innerText = phase.desc;
+
+      const quotaEl = document.getElementById("quotaDisplay");
+      if (!state.currentRole) {
+        quotaEl.innerText = "인물카드 미선택";
+      } else if (phase.isInv) {
+        const max = getMaxPicksForCurrentTurn();
+        const remain = Math.max(0, max - state.picksUsedThisTurn);
+        quotaEl.innerText = `[${GAME_DATA.roles[state.currentRole].name}] 남은 조사: ${remain}/${max}장 (현장감식: ${state.publicUsedThisTurn ? "완료" : "1회 가능"})`;
+      } else {
+        quotaEl.innerText = `선택된 역할: ${GAME_DATA.roles[state.currentRole].name}`;
+      }
+
+      // 0. 역할 선택 카드 그리드
+      renderCharacterSelection();
+
+      // 1. 사건개요 & 롤북
+      document.getElementById("caseOverviewText").innerText = GAME_DATA.overview;
+      renderRoleBook(state.currentRole);
+
+      // 2. 조사 현장 가드 & 카드 보드
+      const guardMsg = document.getElementById("investigateGuardMsg");
+      const invArea = document.getElementById("investigateArea");
+      if (!state.currentRole) {
+        guardMsg.innerHTML = `<div class="info-box" style="text-align:center;"><h3>🎭 역할을 먼저 선택해 주세요</h3><p>본인의 인물카드를 선택해야 본인 카드를 제외한 조사 판이 열립니다.</p></div>`;
+        invArea.style.display = "none";
+      } else {
+        guardMsg.innerHTML = "";
+        invArea.style.display = "block";
+      }
+
+      const pubBoard = document.getElementById("publicBoard");
+      pubBoard.innerHTML = "";
+      GAME_DATA.publicCards.forEach(card => {
+        const claimed = state.claimedBy[card.id];
+        const disabledByRule = !claimed && phase.isInv && state.publicUsedThisTurn;
+        const isLocked = claimed || disabledByRule;
+
+        const div = document.createElement("div");
+        div.className = "evidence-card public-card" + (isLocked ? " locked" : "");
+
+        const lockText = claimed ? "공개 완료 (선택 불가)" : (disabledByRule ? "이번 턴 현장감식 제한" : "");
+        const innerVisual = card.backImg
+          ? `<img src="${card.backImg}" alt="${card.title}" class="card-cover-img" />`
+          : `<div class="card-fallback-inner"><span class="card-tag">현장감식</span><strong>${card.title}</strong></div>`;
+
+        div.innerHTML = `
+          ${innerVisual}
+          ${isLocked ? `<div class="card-lock-overlay">${lockText}</div>` : ""}
+        `;
+        if (!isLocked) {
+          div.onclick = () => pickCard(card.id, true);
+        }
+        pubBoard.appendChild(div);
+      });
+
+      const perBoard = document.getElementById("personalBoard");
+      perBoard.innerHTML = "";
+      const suspects = ["doctor", "nurse", "caregiver", "son"];
+      suspects.forEach(susKey => {
+        if (susKey === state.currentRole) return;
+
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "suspect-group";
+        groupDiv.innerHTML = `<div class="suspect-name">▶ ${GAME_DATA.roles[susKey].name}의 개인증거카드 (5장)</div>`;
+
+        const grid = document.createElement("div");
+        grid.className = "card-grid";
+
+        GAME_DATA.personalCards.filter(c => c.owner === susKey).forEach(card => {
+          const claimed = state.claimedBy[card.id];
+          const div = document.createElement("div");
+          div.className = "evidence-card" + (claimed ? " locked" : "");
+
+          const lockText = claimed === state.currentRole ? "내가 획득함" : "타인 선점 (선택 불가)";
+          const innerVisual = card.backImg
+            ? `<img src="${card.backImg}" alt="${card.title}" class="card-cover-img" />`
+            : `<div class="card-fallback-inner"><span class="card-tag">${GAME_DATA.roles[susKey].name}</span><strong>${card.title}</strong></div>`;
+
+          div.innerHTML = `
+            ${innerVisual}
+            ${claimed ? `<div class="card-lock-overlay">${lockText}</div>` : ""}
+          `;
+          if (!claimed) {
+            div.onclick = () => pickCard(card.id, false);
+          }
+          grid.appendChild(div);
+        });
+
+        groupDiv.appendChild(grid);
+        perBoard.appendChild(groupDiv);
+      });
+
+      // 3. 내 수첩
+      const myCards = state.currentRole
+        ? GAME_DATA.personalCards.filter(c => state.claimedBy[c.id] === state.currentRole)
+        : [];
+      document.getElementById("myCardCount").innerText = myCards.length;
+      const notebookGrid = document.getElementById("myNotebookGrid");
+      notebookGrid.innerHTML = myCards.length === 0
+        ? `<p style="color:var(--text-muted);">아직 획득한 개인증거카드가 없습니다.</p>`
+        : "";
+      myCards.forEach(card => {
+        notebookGrid.innerHTML += `
+          <div class="detail-card">
+            ${card.img ? `<img src="${card.img}" alt="${card.title}">` : ""}
+            <div class="detail-body">
+              <div class="owner-label">${GAME_DATA.roles[card.owner].name}의 개인증거</div>
+              <h4>${card.title}</h4>
+              <p>${card.desc}</p>
+            </div>
+          </div>
+        `;
+      });
+
+      // 4. 공용 증거함 & 탐정보조시트 (2차 토론 = index 5 이상일 때 해금)
+      const detText = document.getElementById("detectiveSheetText");
+      if (state.phaseIdx >= 5) {
+        detText.style.color = "var(--text-main)";
+        detText.innerText = GAME_DATA.detectiveSheet;
+      } else {
+        detText.style.color = "var(--text-muted)";
+        detText.innerText = "[2차 토론] 단계가 시작되면 피해자의 사인이 공개됩니다.";
+      }
+
+      const revealedPubs = GAME_DATA.publicCards.filter(c => state.claimedBy[c.id]);
+      const pubGrid = document.getElementById("revealedPublicGrid");
+      pubGrid.innerHTML = revealedPubs.length === 0
+        ? `<p style="color:var(--text-muted);">아직 뒤집힌 전체공개카드가 없습니다.</p>`
+        : "";
+      revealedPubs.forEach(card => {
+        pubGrid.innerHTML += `
+          <div class="detail-card">
+            ${card.img ? `<img src="${card.img}" alt="${card.title}">` : ""}
+            <div class="detail-body">
+              <div class="owner-label">현장감식 (전체공개)</div>
+              <h4>${card.title}</h4>
+              <p>${card.desc}</p>
+            </div>
+          </div>
+        `;
+      });
+
+      // 5. 최종 투표 & 해설지 렌더링
+      renderSolution();
+    }
+
+    renderAll();
+  </script>
+
+  <!-- =====================================================================
+       [검수용 코드 시작] - 이미지 검수 완료 후 이 주석부터 끝 주석까지만 삭제하세요!
+       ===================================================================== -->
+  <style>
+    .qa-floating-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 140;
+      background: #14171f;
+      color: var(--gold);
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+    .qa-floating-btn:hover {
+      background: var(--gold);
+      color: #111;
+    }
+    .qa-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(10, 12, 16, 0.96);
+      overflow-y: auto;
+      padding: 28px 20px 80px;
+    }
+    .qa-overlay.open {
+      display: block;
+    }
+    .qa-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .qa-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .qa-top-bar h2 {
+      color: var(--gold);
+      font-size: 1.3rem;
+    }
+    .qa-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+    }
+    .qa-stat-pill {
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+    .qa-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .qa-filter-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #111;
+      font-weight: 700;
+    }
+    .qa-group-title {
+      font-size: 1.05rem;
+      color: var(--gold);
+      margin: 24px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .qa-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .qa-item.status-ok { border-color: rgba(46, 125, 91, 0.7); }
+    .qa-item.status-err { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .qa-thumb-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #101319;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .qa-thumb-box.ratio-char {
+      aspect-ratio: 3 / 4;
+    }
+    .qa-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .qa-no-img {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-align: center;
+      padding: 12px;
+    }
+    .qa-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(15, 17, 21, 0.85);
+      border: 1px solid var(--border);
+    }
+    .qa-badge.ok { color: #7ce8b5; border-color: var(--safe); }
+    .qa-badge.err { color: #ff8a8a; border-color: var(--accent); }
+    .qa-badge.empty { color: var(--text-muted); }
+    .qa-meta {
+      padding: 12px;
+      font-size: 0.82rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .qa-meta strong {
+      color: var(--text-main);
+      font-size: 0.94rem;
+      display: block;
+    }
+    .qa-path {
+      font-family: monospace;
+      font-size: 0.76rem;
+      color: #9aa3b2;
+      background: #12151c;
+      padding: 4px 6px;
+      border-radius: 4px;
+      word-break: break-all;
+    }
+    .qa-preview-btn {
+      width: 100%;
+      padding: 6px;
+      font-size: 0.78rem;
+    }
+  </style>
+
+  <button class="qa-floating-btn" onclick="openImageQaModal()">🛠️ 이미지 전체 검수</button>
+
+  <div id="imageQaOverlay" class="qa-overlay">
+    <div class="qa-inner">
+      <div class="qa-top-bar">
+        <div>
+          <h2>🛠️ 증거사진 & 카드 이미지 전체 검수 (검수용 전용 화면)</h2>
+          <p style="font-size:0.84rem; color:var(--text-muted);">모든 카드의 앞면(img), 뒷면 표지(backImg), 인물카드(cardImg) 경로와 깨짐 여부를 한 번에 확인합니다.</p>
+        </div>
+        <button class="primary" onclick="closeImageQaModal()">✕ 검수창 닫기</button>
+      </div>
+
+      <div class="qa-stats" id="qaStatsBar"></div>
+
+      <div class="qa-filter-bar">
+        <button class="qa-filter-btn active" onclick="filterQaItems('all', this)">전체 보기</button>
+        <button class="qa-filter-btn" onclick="filterQaItems('linked', this)">경로 입력된 카드만</button>
+        <button class="qa-filter-btn" onclick="filterQaItems('err', this)">❌ 로드 실패(깨짐)만</button>
+        <button class="qa-filter-btn" onclick="filterQaItems('empty', this)">⚪ 경로 미입력만</button>
+      </div>
+
+      <div id="qaGalleryContainer"></div>
+    </div>
+  </div>
+
+<script>
+    let qaCurrentFilter = "all";
+
+    function previewQaCard(cardId, isPublic) {
+      const card = isPublic
+        ? GAME_DATA.publicCards.find(c => c.id === cardId)
+        : GAME_DATA.personalCards.find(c => c.id === cardId);
+      if (card) showModal(card, isPublic);
+    }
+
+    function openImageQaModal() {
+      document.getElementById("imageQaOverlay").classList.add("open");
+      renderImageQaGallery();
+    }
+
+    function closeImageQaModal() {
+      document.getElementById("imageQaOverlay").classList.remove("open");
+    }
+
+    function filterQaItems(filterType, btnEl) {
+      qaCurrentFilter = filterType;
+      document.querySelectorAll(".qa-filter-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      applyQaFilter();
+    }
+
+    function updateQaStats() {
+      const items = document.querySelectorAll(".qa-item");
+      let total = items.length;
+      let ok = 0, err = 0, empty = 0;
+      items.forEach(el => {
+        const st = el.dataset.status;
+        if (st === "ok") ok++;
+        else if (st === "err") err++;
+        else empty++;
+      });
+      document.getElementById("qaStatsBar").innerHTML = `
+        <div class="qa-stat-pill">전체 항목: <strong>${total}개</strong></div>
+        <div class="qa-stat-pill" style="border-color:var(--safe); color:#7ce8b5;">✅ 정상 로드: <strong>${ok}개</strong></div>
+        <div class="qa-stat-pill" style="border-color:var(--accent); color:#ff8a8a;">❌ 깨짐(경로 오류): <strong>${err}개</strong></div>
+        <div class="qa-stat-pill" style="color:var(--text-muted);">⚪ 경로 미입력: <strong>${empty}개</strong></div>
+      `;
+    }
+
+    function applyQaFilter() {
+      document.querySelectorAll(".qa-item").forEach(el => {
+        const st = el.dataset.status;
+        let show = true;
+        if (qaCurrentFilter === "linked") show = (st === "ok" || st === "err");
+        else if (qaCurrentFilter === "err") show = (st === "err");
+        else if (qaCurrentFilter === "empty") show = (st === "empty");
+        el.style.display = show ? "flex" : "none";
+      });
+    }
+
+    function handleQaImgLoad(imgEl) {
+      const cardEl = imgEl.closest(".qa-item");
+      const badgeEl = cardEl.querySelector(".qa-badge");
+      cardEl.dataset.status = "ok";
+      cardEl.classList.remove("status-err");
+      cardEl.classList.add("status-ok");
+      badgeEl.className = "qa-badge ok";
+      badgeEl.innerText = "✅ 정상 로드";
+      updateQaStats();
+      applyQaFilter();
+    }
+
+    function handleQaImgError(imgEl) {
+      const cardEl = imgEl.closest(".qa-item");
+      const badgeEl = cardEl.querySelector(".qa-badge");
+      cardEl.dataset.status = "err";
+      cardEl.classList.remove("status-ok");
+      cardEl.classList.add("status-err");
+      badgeEl.className = "qa-badge err";
+      badgeEl.innerText = "❌ 깨짐 (경로 확인)";
+      imgEl.style.display = "none";
+      const fallback = document.createElement("div");
+      fallback.className = "qa-no-img";
+      fallback.style.color = "#ff8a8a";
+      fallback.innerText = "이미지를 불러올 수 없습니다.\n파일명/확장자(.png/.jpeg)를 확인하세요.";
+      imgEl.parentElement.appendChild(fallback);
+      updateQaStats();
+      applyQaFilter();
+    }
+
+    function renderImageQaGallery() {
+      const container = document.getElementById("qaGalleryContainer");
+      let html = "";
+
+      // 0. 사건 현장 사진
+      const sceneSrc = (GAME_DATA.sceneImg || "").trim();
+      html += `<div class="qa-group-title">🚨 0. 사건 현장 사진 (sceneImg)</div><div class="qa-grid">`;
+      html += `
+        <div class="qa-item" data-status="${sceneSrc ? "loading" : "empty"}">
+          <div class="qa-thumb-box">
+            <span class="qa-badge ${sceneSrc ? "" : "empty"}">${sceneSrc ? "확인 중..." : "⚪ 미입력"}</span>
+            ${sceneSrc
+              ? `<img src="${sceneSrc}" onload="handleQaImgLoad(this)" onerror="handleQaImgError(this)" />`
+              : `<div class="qa-no-img">현장 사진 경로 없음</div>`}
+          </div>
+          <div class="qa-meta">
+            <div>
+              <span style="color:var(--gold); font-size:0.75rem;">[sceneImg] 사건개요 팝업</span>
+              <strong>성심병원 VIP 병실 사건 현장</strong>
+            </div>
+            <div class="qa-path">sceneImg: ${sceneSrc || '""'}</div>
+            <button class="qa-preview-btn" onclick="openSceneModal()">실제 팝업 미리보기</button>
+          </div>
+        </div>
+      `;
+      html += `</div>`;
+
+      // 1. 인물카드 5장
+      html += `<div class="qa-group-title">🎭 1. 인물카드 (roles → cardImg)</div><div class="qa-grid">`;
+      Object.entries(GAME_DATA.roles).forEach(([key, role]) => {
+        const src = (role.cardImg || "").trim();
+        html += `
+          <div class="qa-item" data-status="${src ? "loading" : "empty"}">
+            <div class="qa-thumb-box ratio-char">
+              <span class="qa-badge ${src ? "" : "empty"}">${src ? "확인 중..." : "⚪ 미입력"}</span>
+              ${src
+                ? `<img src="${src}" onload="handleQaImgLoad(this)" onerror="handleQaImgError(this)" />`
+                : `<div class="qa-no-img">이미지 경로 없음</div>`}
+            </div>
+            <div class="qa-meta">
+              <div>
+                <span style="color:var(--gold); font-size:0.75rem;">[${key}]</span>
+                <strong>${role.name}</strong>
+              </div>
+              <div class="qa-path">cardImg: ${src || '""'}</div>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      // 2. 현장감식 전체공개카드 8장
+      html += `<div class="qa-group-title">🔍 2. 현장감식 전체공개카드 (publicCards → img / backImg)</div><div class="qa-grid">`;
+      GAME_DATA.publicCards.forEach(card => {
+        const src = (card.img || "").trim();
+        const backSrc = (card.backImg || "").trim();
+        html += `
+          <div class="qa-item" data-status="${src ? "loading" : "empty"}">
+            <div class="qa-thumb-box">
+              <span class="qa-badge ${src ? "" : "empty"}">${src ? "확인 중..." : "⚪ 미입력"}</span>
+              ${src
+                ? `<img src="${src}" onload="handleQaImgLoad(this)" onerror="handleQaImgError(this)" />`
+                : `<div class="qa-no-img">증거 앞면(img) 미입력</div>`}
+            </div>
+            <div class="qa-meta">
+              <div>
+                <span style="color:var(--gold); font-size:0.75rem;">[${card.id}] 현장감식</span>
+                <strong>${card.title}</strong>
+              </div>
+              <div class="qa-path">img: ${src || '""'}<br/>backImg: ${backSrc || '""'}</div>
+              <button class="qa-preview-btn" onclick="previewQaCard('${card.id}', true)">실제 팝업 미리보기</button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      // 3. 개인증거카드 20장
+      html += `<div class="qa-group-title">🗂️ 3. 개인증거카드 20장 (personalCards → img / backImg)</div><div class="qa-grid">`;
+      GAME_DATA.personalCards.forEach(card => {
+        const src = (card.img || "").trim();
+        const backSrc = (card.backImg || "").trim();
+        const ownerName = GAME_DATA.roles[card.owner]?.name || card.owner;
+        html += `
+          <div class="qa-item" data-status="${src ? "loading" : "empty"}">
+            <div class="qa-thumb-box">
+              <span class="qa-badge ${src ? "" : "empty"}">${src ? "확인 중..." : "⚪ 미입력"}</span>
+              ${src
+                ? `<img src="${src}" onload="handleQaImgLoad(this)" onerror="handleQaImgError(this)" />`
+                : `<div class="qa-no-img">증거 앞면(img) 미입력</div>`}
+            </div>
+            <div class="qa-meta">
+              <div>
+                <span style="color:var(--gold); font-size:0.75rem;">[${card.id}] ${ownerName}</span>
+                <strong>${card.title}</strong>
+              </div>
+              <div class="qa-path">img: ${src || '""'}<br/>backImg: ${backSrc || '""'}</div>
+              <button class="qa-preview-btn" onclick="previewQaCard('${card.id}', false)">실제 팝업 미리보기</button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      container.innerHTML = html;
+      updateQaStats();
+      applyQaFilter();
+    }
+  </script>
+  <!-- =====================================================================
+       [검수용 코드 끝] - 여기까지 삭제하시면 원래 게임 코드만 깔끔하게 남습니다.
+       ===================================================================== -->
+</body>
+</html>
